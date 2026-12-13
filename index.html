@@ -215,7 +215,7 @@ button.og-card:hover{background:var(--layer-hover)}
           <button type="button" class="og-card" onclick="window.open('https://github.com/atvimpel','_blank')"><i class="fa-brands fa-github"></i> github</button>
           <button type="button" class="og-card" onclick="window.open('https://passportdex.com/krrazi','_blank')"><i class="fa-solid fa-passport"></i> passport</button>
           <button type="button" class="og-card" onclick="window.open('https://pitwall.me','_blank')"><i class="fa-solid fa-tower-broadcast"></i> timing</button>
-          <button type="button" class="og-card" onclick="window.open('https://last.fm/user/REPLACE_ME','_blank')"><i class="fa-brands fa-lastfm"></i> last.fm</button>
+          <button type="button" class="og-card" onclick="window.open('https://www.last.fm/user/silvermanch','_blank')"><i class="fa-brands fa-lastfm"></i> last.fm</button>
         </div>
       </div>
       <!-- Projects and /now moved/removed per user request -->
@@ -502,9 +502,7 @@ button.og-card:hover{background:var(--layer-hover)}
     updateDiscord();
     setInterval(updateDiscord, 15000);
 
-    // ─── GitHub stats: pre-built by Actions into github-stats.json ───
-    // No live api.github.com calls, no token in the browser.
-    // Commits are also computed by the workflow (events + compare), not here.
+    // ─── GitHub stats: local JSON first (Actions), live API as fallback ───
     (function loadGithubStats() {
       var starsEl = document.querySelector('#info-stars .info-v');
       var commitsEl = document.querySelector('#info-commits .info-v');
@@ -515,24 +513,51 @@ button.og-card:hover{background:var(--layer-hover)}
         PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
       };
       var langBadges = document.getElementById('lang-badges');
-      fetch('github-stats.json', { cache: 'no-store' })
-        .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
-        .then(function(stats) {
-          if (starsEl) starsEl.textContent = stats.stars;
-          if (commitsEl) commitsEl.textContent = stats.commits;
-          var label = document.querySelector('#info-commits .info-k');
-          if (label) label.textContent = 'commits (last ~90 days)';
-          if (!langBadges || !stats.topLanguages || !stats.topLanguages.length) throw new Error('no languages');
-          langBadges.innerHTML = '';
-          stats.topLanguages.forEach(function(l) {
-            var color = LANG_COLORS[l.name] || 'var(--border-strong)';
-            var badge = document.createElement('span');
-            badge.className = 'lang-badge';
-            badge.innerHTML = '<span class="lang-badge-dot" style="background:' + color + '"></span>' +
-              escHtml(l.name) + ' <span class="lang-badge-pct">' + l.pct + '%</span>';
-            langBadges.appendChild(badge);
+      function renderStats(stats) {
+        if (starsEl) starsEl.textContent = stats.stars;
+        if (commitsEl) commitsEl.textContent = stats.commits;
+        var label = document.querySelector('#info-commits .info-k');
+        if (label) label.textContent = 'commits (last ~90 days)';
+        if (!langBadges || !stats.topLanguages || !stats.topLanguages.length) throw new Error('no languages');
+        langBadges.innerHTML = '';
+        stats.topLanguages.forEach(function(l) {
+          var color = LANG_COLORS[l.name] || 'var(--border-strong)';
+          var badge = document.createElement('span');
+          badge.className = 'lang-badge';
+          badge.innerHTML = '<span class="lang-badge-dot" style="background:' + color + '"></span>' +
+            escHtml(l.name) + ' <span class="lang-badge-pct">' + l.pct + '%</span>';
+          langBadges.appendChild(badge);
+        });
+      }
+      function fromLocal(stats) {
+        if (Array.isArray(stats)) return { stars: '—', commits: '—', topLanguages: stats };
+        if (!stats.topLanguages || !stats.topLanguages.length) throw new Error('empty local stats');
+        return stats;
+      }
+      function fromLive() {
+        var GH_USER = 'atvimpel';
+        return fetch('https://api.github.com/users/' + GH_USER + '/repos?per_page=100')
+          .then(function(r) { if (!r.ok) throw new Error('live api failed'); return r.json(); })
+          .then(function(repos) {
+            var nonForks = repos.filter(function(r) { return !r.fork; });
+            var stars = nonForks.reduce(function(sum, r) { return sum + r.stargazers_count; }, 0);
+            return Promise.all(nonForks.map(function(r) {
+              return fetch(r.languages_url).then(function(res) { return res.ok ? res.json() : {}; }).catch(function() { return {}; });
+            })).then(function(perRepoLangs) {
+              var totals = {};
+              perRepoLangs.forEach(function(langs) { Object.keys(langs).forEach(function(n) { totals[n] = (totals[n] || 0) + langs[n]; }); });
+              var grand = Object.values(totals).reduce(function(a, b) { return a + b; }, 0);
+              var topLanguages = Object.keys(totals).map(function(n) { return { name: n, bytes: totals[n], pct: grand ? Math.round((totals[n] / grand) * 100) : 0 }; })
+                .sort(function(a, b) { return b.bytes - a.bytes; }).slice(0, 6);
+              return { stars: stars, commits: '—', topLanguages: topLanguages };
+            });
           });
-        })
+      }
+      fetch('github-stats.json', { cache: 'no-store' })
+        .then(function(r) { if (!r.ok) throw new Error('no local stats'); return r.json(); })
+        .then(fromLocal)
+        .catch(function() { return fromLive(); })
+        .then(renderStats)
         .catch(function() {
           var starsRow = document.getElementById('info-stars');
           if (starsRow) starsRow.hidden = true;
