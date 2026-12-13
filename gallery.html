@@ -9,6 +9,65 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+/* ── gallery-only rules (masonry layout; shared base lives in styles.css) ── */
+#gallery-grid.gallery-grid{
+  display:block;
+  column-count:2;
+  column-gap:12px;
+}
+@media (min-width:600px){ #gallery-grid.gallery-grid{ column-count:3; } }
+@media (min-width:960px){ #gallery-grid.gallery-grid{ column-count:4; } }
+@media (min-width:1280px){ #gallery-grid.gallery-grid{ column-count:5; } }
+
+#gallery-grid .gallery-item{
+  display:block;
+  width:100%;
+  break-inside:avoid;
+  -webkit-column-break-inside:avoid;
+  margin:0 0 12px;
+  padding:0;
+  position:relative;
+  border:none;
+  background:var(--layer-2);
+  border-radius:12px;
+  overflow:hidden;
+  cursor:zoom-in;
+  transition:transform 160ms ease, box-shadow 160ms ease;
+}
+#gallery-grid .gallery-item:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+#gallery-grid .gallery-item img{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:12px;
+  transition:transform 220ms ease;
+}
+#gallery-grid .gallery-item:hover img{
+  transform:scale(1.03);
+}
+#gallery-grid .gallery-item-cap{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  padding:20px 12px 10px;
+  background:linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0));
+  color:#fff;
+  font-size:12px;
+  text-align:left;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity 160ms ease, transform 160ms ease;
+  pointer-events:none;
+}
+#gallery-grid .gallery-item:hover .gallery-item-cap,
+#gallery-grid .gallery-item:focus-visible .gallery-item-cap{
+  opacity:1;
+  transform:translateY(0);
+}
+  </style>
   <script src="site.js"></script>
 </head>
 <body>
