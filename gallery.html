@@ -40,6 +40,7 @@
   <script>
     (function () {
       var GALLERY_DIR = 'assets/gallery/';
+      var THUMB_DIR = GALLERY_DIR + 'thumbs/';
       var IMG_EXT = /\.(jpe?g|png|gif|webp|avif)$/i;
       var grid = document.getElementById('gallery-grid');
       var lb = document.getElementById('lightbox');
@@ -60,22 +61,28 @@
         grid.innerHTML = '';
         files.forEach(function (name) {
           var src = GALLERY_DIR + encodeURIComponent(name);
+          // thumbnails are .jpg, named after the original's stem (see scripts/make_gallery_thumbs.py)
+          var thumb = THUMB_DIR + encodeURIComponent(name.replace(IMG_EXT, '.jpg'));
           var caption = captionFor(name);
 
-          // Real <button> so the item is focusable and activates with Enter/Space.
           var cell = document.createElement('button');
           cell.type = 'button';
           cell.className = 'gallery-item';
           cell.setAttribute('aria-label', 'view ' + caption);
 
           var img = document.createElement('img');
-          img.src = src;
+          img.src = thumb;
           img.alt = caption;
           img.loading = 'lazy';
+          img.decoding = 'async';
+          // no thumbnail yet: fall back to the full image so the grid still works
+          img.addEventListener('error', function () {
+            if (img.src.indexOf('/thumbs/') !== -1) img.src = src;
+          }, { once: true });
 
           var cap = document.createElement('span');
           cap.className = 'gallery-item-cap';
-          cap.textContent = caption; // textContent: no HTML injection from filenames
+          cap.textContent = caption;
 
           cell.appendChild(img);
           cell.appendChild(cap);
@@ -84,36 +91,18 @@
         });
       }
 
-      // Option A: server-side directory listing (only works if the host enables autoindex)
-      function tryDirectoryListing() {
-        return fetch(GALLERY_DIR)
-          .then(function (r) { if (!r.ok) throw new Error('no listing'); return r.text(); })
-          .then(function (html) {
-            var doc = new DOMParser().parseFromString(html, 'text/html');
-            var names = Array.prototype.map.call(doc.querySelectorAll('a'), function (a) {
-              try {
-                return decodeURIComponent((a.getAttribute('href') || '').split('/').pop());
-              } catch (e) { return ''; }
-            }).filter(function (n) { return IMG_EXT.test(n); });
-            if (!names.length) throw new Error('listing had no images');
-            return names;
-          });
-      }
-
-      // Option B: manifest.json in the folder, an array of filenames. Works on GitHub Pages.
-      function tryManifest() {
-        return fetch(GALLERY_DIR + 'manifest.json')
-          .then(function (r) { if (!r.ok) throw new Error('no manifest'); return r.json(); })
-          .then(function (names) {
-            if (!Array.isArray(names) || !names.length) throw new Error('empty manifest');
-            return names.filter(function (n) { return typeof n === 'string' && IMG_EXT.test(n); });
-          });
-      }
-
-      tryDirectoryListing()
-        .catch(tryManifest)
+      // manifest.json is the only source: GitHub Pages doesn't serve directory listings
+      fetch(GALLERY_DIR + 'manifest.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (names) {
+          if (!Array.isArray(names)) throw new Error('manifest is not a list');
+          return names.filter(function (n) { return typeof n === 'string' && IMG_EXT.test(n); });
+        })
         .then(renderGallery)
-        .catch(function () { renderGallery([]); });
+        .catch(function (err) {
+          console.error('gallery manifest failed:', err);
+          renderGallery([]);
+        });
 
       function openLightbox(src, caption, trigger) {
         lastFocus = trigger || null;
@@ -131,7 +120,6 @@
       }
 
       lbClose.addEventListener('click', closeLightbox);
-      // Clicking the dimmed backdrop closes; clicking the image does not.
       lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && lb.classList.contains('open')) closeLightbox();
