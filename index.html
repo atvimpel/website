@@ -72,6 +72,15 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
 @media (max-width:760px){
   .top-bar-discord{max-width:55%}
 }
+
+.lyrics-card[hidden]{display:none}
+.lyrics-head{display:inline-block;font-size:12px;opacity:0.7;margin-bottom:8px;color:inherit;text-decoration:none}
+.lyrics-head:hover{opacity:1;text-decoration:underline}
+.lyrics-body{height:180px;overflow:hidden;position:relative;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.lyrics-lines{position:absolute;top:0;left:0;right:0;transition:transform 0.4s ease}
+.lyrics-line{padding:1px 0;opacity:0.35;font-size:15px;line-height:1.3;font-weight:400;transform:scale(1);transform-origin:left center;transition:opacity 0.3s,font-size 0.3s,transform 0.3s,font-weight 0.3s}
+.lyrics-line.active{opacity:1;font-weight:700;font-size:17px;transform:scale(1.04)}
+.lyrics-note{opacity:0.6;font-size:13px;padding-top:40px;text-align:center}
   </style>
 </head>
 <body>
@@ -111,6 +120,13 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
             <div class="discord-activity-empty">not doing anything right now, that's serious</div>
           </div>
         </a>
+
+        <div class="og-card lyrics-card" id="lyrics-card" hidden>
+          <a class="lyrics-head" id="lyrics-track" target="_blank" rel="noopener noreferrer"></a>
+          <div class="lyrics-body" id="lyrics-body">
+            <div class="lyrics-lines" id="lyrics-lines"></div>
+          </div>
+        </div>
 
         <div class="og-card info-card">
           <div class="info-title">about</div>
@@ -310,6 +326,24 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
               spotDiv.appendChild(spotMeta);
               attachTimer(spotMeta, d.spotify.timestamps);
               activityEl.appendChild(spotDiv);
+              d.spotify.verifiedDuration = true;
+              updateLyrics(d.spotify);
+            } else {
+              // no real spotify connection — look for a "Listening to" (type 2) RPC instead,
+              // e.g. a custom rich presence. details = track, state = artist.
+              var musicAct = (d.activities || []).find(function (a) { return a.type === 2 && a.details; });
+              if (musicAct && musicAct.timestamps && musicAct.timestamps.start) {
+                var album = (musicAct.assets && musicAct.assets.large_text) || '';
+                updateLyrics({
+                  track_id: musicAct.details + '::' + (musicAct.state || '') + '::' + musicAct.timestamps.start,
+                  song: musicAct.details,
+                  artist: musicAct.state || '',
+                  album: album,
+                  timestamps: musicAct.timestamps
+                });
+              } else {
+                hideLyrics();
+              }
             }
 
             (d.activities || []).forEach(function(act) {
@@ -356,9 +390,134 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
         });
     }
 
+    // ─── Synced lyrics (lrclib), driven off the lanyard spotify timestamps above ───
+    var lyricsCard = document.getElementById('lyrics-card');
+    var lyricsTrackEl = document.getElementById('lyrics-track');
+    var lyricsBodyEl = document.getElementById('lyrics-body');
+    var lyricsLinesEl = document.getElementById('lyrics-lines');
+    var lyricsSong = null;     // current spotify object from lanyard
+    var lyricsData = [];       // [{t: seconds, text}]
+    var lyricsEls = [];
+    var lyricsActiveIdx = -1;
+
+    function parseLrc(lrc) {
+      var out = [];
+      lrc.split('\n').forEach(function (l) {
+        var m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
+        if (m) out.push({ t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() });
+      });
+      return out;
+    }
+    function cleanTrackName(name) {
+      // lrclib stores titles without "(feat. ...)"/"feat. ..." tags, which most
+      // custom rpcs (last.fm, etc.) include — strip those before matching.
+      return (name || '')
+        .replace(/\s*[\(\[]\s*(feat\.?|ft\.?|with)\b[^)\]]*[\)\]]/gi, '')
+        .replace(/\s+-\s*(feat\.?|ft\.?)\b.*$/i, '')
+        .trim();
+    }
+
+    function fetchLyrics(s, trustDuration) {
+      var base = 'https://lrclib.net/api/';
+      var title = cleanTrackName(s.song);
+      var hasEnd = trustDuration && s.timestamps && s.timestamps.end;
+
+      function search(trackName, artistName) {
+        var q = 'track_name=' + encodeURIComponent(trackName) +
+          (artistName ? '&artist_name=' + encodeURIComponent(artistName) : '');
+        return fetch(base + 'search?' + q)
+          .then(function (r) { return r.json(); })
+          .then(function (arr) { return (arr || []).find(function (x) { return x.syncedLyrics; }) || null; });
+      }
+
+      var chain;
+      if (hasEnd && s.artist) {
+        // exact lookup only when we trust the duration (confirmed real spotify)
+        var params = 'track_name=' + encodeURIComponent(title) +
+          '&artist_name=' + encodeURIComponent(s.artist) +
+          (s.album ? '&album_name=' + encodeURIComponent(s.album) : '') +
+          '&duration=' + Math.round((s.timestamps.end - s.timestamps.start) / 1000);
+        chain = fetch(base + 'get?' + params).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+          .catch(function () { return search(title, s.artist); });
+      } else {
+        chain = search(title, s.artist);
+      }
+
+      return chain
+        .then(function (d) {
+          if (d && d.syncedLyrics) return d;
+          // last resort: try the original, uncleaned title in case stripping removed real text
+          if (title !== (s.song || '')) return search(s.song, s.artist);
+          return null;
+        })
+        .then(function (d) { return d && d.syncedLyrics ? parseLrc(d.syncedLyrics) : []; })
+        .catch(function () { return []; });
+    }
+    function renderLyricLines() {
+      lyricsLinesEl.innerHTML = '';
+      lyricsEls = [];
+      lyricsActiveIdx = -1;
+      lyricsLinesEl.style.transform = 'translateY(0px)';
+      lyricsData.forEach(function (ln) {
+        var el = document.createElement('div');
+        el.className = 'lyrics-line';
+        el.textContent = ln.text || '\u00a0';
+        lyricsLinesEl.appendChild(el);
+        lyricsEls.push(el);
+      });
+    }
+    function updateLyrics(s) {
+      var newId = s.track_id;
+      if (lyricsSong && lyricsSong.track_id === newId) { lyricsSong = s; return; }
+      lyricsSong = s;
+      // stay hidden until we actually have synced lyrics to show — no placeholder state
+      lyricsCard.hidden = true;
+      lyricsTrackEl.textContent = s.song + ' \u00b7 ' + s.artist;
+      var gq = encodeURIComponent(s.song + (s.artist ? ' ' + s.artist : '') + ' lyrics');
+      lyricsTrackEl.href = 'https://www.google.com/search?q=' + gq;
+      lyricsData = [];
+      renderLyricLines();
+      fetchLyrics(s, !!s.verifiedDuration).then(function (parsed) {
+        if (!lyricsSong || lyricsSong.track_id !== newId) return;
+        lyricsData = parsed;
+        renderLyricLines();
+        lyricsCard.hidden = !lyricsData.length;
+      });
+    }
+    function hideLyrics() {
+      if (!lyricsSong && lyricsCard.hidden) return;
+      lyricsSong = null;
+      lyricsCard.hidden = true;
+      lyricsData = [];
+      lyricsLinesEl.innerHTML = '';
+      lyricsEls = [];
+      lyricsActiveIdx = -1;
+    }
+    function tickLyrics() {
+      if (!lyricsSong) return;
+      var now = Date.now();
+      if (now > lyricsSong.timestamps.end) { hideLyrics(); return; }
+      if (!lyricsEls.length) return;
+      var pos = (now - lyricsSong.timestamps.start) / 1000;
+      var idx = -1;
+      for (var i = 0; i < lyricsData.length; i++) {
+        if (lyricsData[i].t <= pos) idx = i; else break;
+      }
+      if (idx === lyricsActiveIdx) return;
+      if (lyricsActiveIdx >= 0) lyricsEls[lyricsActiveIdx].classList.remove('active');
+      lyricsActiveIdx = idx;
+      if (idx >= 0) {
+        var el = lyricsEls[idx];
+        el.classList.add('active');
+        var offset = lyricsBodyEl.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2);
+        lyricsLinesEl.style.transform = 'translateY(' + offset + 'px)';
+      }
+    }
+    setInterval(tickLyrics, 200);
+
     setInterval(tickDiscordTimers, 1000);
     updateDiscord();
-    setInterval(updateDiscord, 15000);
+    setInterval(updateDiscord, 8000);
 
     // ─── GitHub stats: pre-built by the Actions workflow into github-stats.json ───
     // No live api.github.com calls, no token in the browser.
