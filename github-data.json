@@ -1,4 +1,90 @@
 {
-  "updated_at": null,
-  "repos": []
+  "updated_at": "2026-12-13T17:41:12.802Z",
+  "repos": [
+    {
+      "name": "website",
+      "description": "my website but this time i can be bothered to keep this project up",
+      "html_url": "https://github.com/atvimpel/website",
+      "pushed_at": "2026-12-13T17:41:04Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "HTML": 53220
+      }
+    },
+    {
+      "name": "dotfiles",
+      "description": "when something emits light, does it reflect stuff too? like if i put 2 lights against each other, can i see the other light?",
+      "html_url": "https://github.com/atvimpel/dotfiles",
+      "pushed_at": "2026-12-13T11:50:52Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "Python": 81320,
+        "Shell": 53587,
+        "Lua": 53488,
+        "CSS": 39859,
+        "GLSL": 30193,
+        "JavaScript": 15692,
+        "Vim Script": 1685
+      }
+    },
+    {
+      "name": "vimpel",
+      "description": "cli app to deploy artificial intelligence onto your pc",
+      "html_url": "https://github.com/atvimpel/vimpel",
+      "pushed_at": "2026-12-10T19:28:22Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "Python": 374717,
+        "TypeScript": 201762,
+        "Shell": 7330
+      }
+    },
+    {
+      "name": "atvimpel",
+      "description": "do solar panels need electricity? like i get they generate electricity and everything but surely they need to be plugged in to do something",
+      "html_url": "https://github.com/atvimpel/atvimpel",
+      "pushed_at": "2026-12-08T07:26:58Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {}
+    },
+    {
+      "name": "tui-theme-patcher",
+      "description": "i hate how openclaw's stock tui looks. so i edited it lmao",
+      "html_url": "https://github.com/atvimpel/tui-theme-patcher",
+      "pushed_at": "2026-11-05T22:22:28Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "JavaScript": 219396
+      }
+    },
+    {
+      "name": "poli-cli",
+      "description": "An apt-like pacman wrapper for Arch",
+      "html_url": "https://github.com/atvimpel/poli-cli",
+      "pushed_at": "2026-10-21T20:02:19Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "Python": 30650,
+        "Shell": 2096
+      }
+    },
+    {
+      "name": "snibble",
+      "description": "yet another openclaw gateway node for android. specifically works with termux + openclaw version 2026.7.1, don't try it yet it's horrible",
+      "html_url": "https://github.com/atvimpel/snibble",
+      "pushed_at": "2026-10-16T20:52:11Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "Kotlin": 41979,
+        "Java": 407
+      }
+    }
+  ]
 }
