@@ -38,6 +38,7 @@
 #gallery-grid .gallery-item{
   display:block;
   width:100%;
+  aspect-ratio:auto!important;    /* override styles.css's square aspect-ratio:1 */
   break-inside:avoid;
   -webkit-column-break-inside:avoid;
   margin:0 0 8px;
@@ -45,7 +46,7 @@
   position:relative;
   border:none;
   background:var(--layer-2);
-  border-radius:16px;
+  border-radius:0!important;
   overflow:hidden;
   cursor:zoom-in;
   transition:transform 180ms ease, box-shadow 180ms ease;
@@ -57,8 +58,9 @@
 #gallery-grid .gallery-item img{
   display:block;
   width:100%;
-  height:auto;
-  border-radius:16px;
+  height:auto!important;
+  object-fit:fill!important;   /* override styles.css's object-fit:cover — show the full image, uncropped */
+  border-radius:0!important;
   transition:transform 260ms ease;
 }
 #gallery-grid .gallery-item:hover img{
