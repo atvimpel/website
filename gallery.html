@@ -1,175 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>atvi</title>
+  <title>gallery · atvi</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="gallery" />
+  <meta name="description" content="photo gallery" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2268%22%20font-size%3D%2258%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22bold%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
-  <style>
-/* ── IBM Carbon ── g100 (default) and white themes ── */
-:root{
-  --bg:#161616; --layer:#262626; --layer-hover:#333333; --layer-2:#393939; --border:#393939; --border-strong:#6f6f6f;
-  --text:#f4f4f4; --text-2:#c6c6c6; --link:#78a9ff; --interactive:#4589ff; --focus:#ffffff;
-  --success:#42be65; --warning:#f1c21b; --error:#fa4d56; --inverse:#f4f4f4; --inverse-text:#161616;
-}
-[data-theme="light"]{
-  --bg:#ffffff; --layer:#f4f4f4; --layer-hover:#e8e8e8; --layer-2:#e0e0e0; --border:#e0e0e0; --border-strong:#8d8d8d;
-  --text:#161616; --text-2:#525252; --link:#0f62fe; --interactive:#0f62fe; --focus:#0f62fe;
-  --success:#198038; --warning:#8e6a00; --error:#da1e28; --inverse:#393939; --inverse-text:#ffffff;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font:400 14px/1.43 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.16px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
-ul{list-style:none} img{display:block;max-width:100%} a{color:inherit}
-button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
-:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-
-.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px;flex:none;padding-left:16px;border-bottom:1px solid var(--border)}
-.top-bar-brand{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.shell{flex:1;display:flex;min-height:0}
-.icon-rail{width:192px;flex:none;padding-top:16px;border-right:1px solid var(--border)}
-.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 16px;border-left:3px solid transparent;color:var(--text-2);font-weight:600;transition:background 70ms}
-.nav-item:hover{background:var(--layer-hover);color:var(--text)}
-.nav-item.active{background:var(--layer-2);border-left-color:var(--interactive);color:var(--text)}
-.nav-item i{width:16px;text-align:center}
-
-.main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth}
-.section{max-width:896px;margin:0 auto;padding:32px 32px 64px;display:flex;flex-direction:column;gap:16px}
-
-.section-header{font-size:12px;font-weight:600;color:var(--text-2);margin:0!important}
-.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px}
-.gallery-item{position:relative;aspect-ratio:1;overflow:hidden;background:var(--layer);cursor:pointer}
-.gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform 150ms}
-.gallery-item:hover img{transform:scale(1.04)}
-.gallery-item-cap{position:absolute;left:0;right:0;bottom:0;padding:8px 16px;font-size:11px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.65),transparent);opacity:0;transition:opacity 100ms}
-.gallery-item:hover .gallery-item-cap{opacity:1}
-.discord-activity-empty{padding:12px 0;border-top:1px solid var(--border-strong);color:var(--text-2)}
-
-.lightbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85);z-index:50;padding:32px}
-.lightbox.open{display:flex}
-.lightbox img{max-width:100%;max-height:100%;object-fit:contain}
-.lightbox-close{position:absolute;top:16px;right:16px;width:36px;height:36px;display:grid;place-items:center;background:var(--layer);color:var(--text);border-radius:50%}
-.lightbox-cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-size:13px}
-
-@media (max-width:760px){
-  .shell{flex-direction:column}
-  .icon-rail{order:2;display:flex;width:100%;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--border)}
-  .nav-item{justify-content:center;height:48px;border-left:0;border-top:3px solid transparent}
-  .nav-item.active{border-top-color:var(--interactive)}
-  .section{padding:24px 16px 32px}
-  .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
-  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="site.js"></script>
 </head>
 <body>
-  <!-- ─── Top Bar ─── -->
-  <div class="top-bar">
-    <span class="top-bar-brand">viiiiiiiiiiiiiimpel</span>
-  </div>
+  <div class="top-bar"><span class="top-bar-brand">viiiiiiiiiiiiiimpel</span></div>
   <div class="shell">
-    <!-- ─── Icon Rail ─── -->
-    <aside class="icon-rail">
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='index.html'"><i class="fa-solid fa-house"></i><span class="og-tooltip-content">home</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='about.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='github.html'"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
-      <button type="button" class="nav-item active og-tooltip og-tooltip-left"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
-      <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
-    </aside>
-    <!-- ─── Main ─── -->
-    <div class="main">
+    <nav class="icon-rail" aria-label="site">
+      <a class="nav-item og-tooltip" href="index.html" aria-label="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
+      <a class="nav-item og-tooltip" href="about.html" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
+      <a class="nav-item og-tooltip" href="github.html" aria-label="github"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
+      <a class="nav-item og-tooltip" href="gallery.html" aria-label="gallery" aria-current="page"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
+      <button type="button" class="nav-item og-tooltip" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
+    </nav>
+    <main class="main">
       <div class="section" id="section-gallery">
         <div class="section-header">gallery</div>
-        <div class="gallery-grid" id="gallery-grid">
+        <div class="gallery-grid" id="gallery-grid" aria-live="polite">
           <div class="discord-activity-empty">loading gallery...</div>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 
-  <!-- ─── Lightbox ─── -->
-  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-    <button type="button" class="lightbox-close" onclick="closeLightbox(event)"><i class="fa-solid fa-xmark"></i></button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="image viewer">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="close image"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     <img id="lightbox-img" src="" alt="" />
     <div class="lightbox-cap" id="lightbox-cap"></div>
   </div>
 
   <script>
-    function toggleTheme() {
-      var body = document.body;
-      body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-    }
-
-    // ─── Gallery images: auto-discovered from assets/gallery/ ───
-    var GALLERY_DIR = 'assets/gallery/';
-    var IMG_EXT = /\.(jpe?g|png|gif|webp|avif)$/i;
-
-    function renderGallery(files) {
+    (function () {
+      var GALLERY_DIR = 'assets/gallery/';
+      var IMG_EXT = /\.(jpe?g|png|gif|webp|avif)$/i;
       var grid = document.getElementById('gallery-grid');
-      if (!files.length) {
-        grid.innerHTML = '<div class="discord-activity-empty">no images found in ' + GALLERY_DIR + ' yet</div>';
-        return;
+      var lb = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbCap = document.getElementById('lightbox-cap');
+      var lbClose = document.getElementById('lightbox-close');
+      var lastFocus = null;
+
+      function captionFor(name) {
+        return name.replace(IMG_EXT, '').replace(/[-_]/g, ' ');
       }
-      grid.innerHTML = '';
-      files.forEach(function(name) {
-        var src = GALLERY_DIR + name;
-        var caption = name.replace(IMG_EXT, '').replace(/[-_]/g, ' ');
-        var cell = document.createElement('div');
-        cell.className = 'gallery-item';
-        cell.onclick = function() { openLightbox(src, caption); };
-        cell.innerHTML = '<img src="' + src + '" alt="' + caption + '" loading="lazy" />' +
-          '<span class="gallery-item-cap">' + caption + '</span>';
-        grid.appendChild(cell);
+
+      function renderGallery(files) {
+        if (!files.length) {
+          grid.innerHTML = '<div class="discord-activity-empty">no images found in ' + window.escHtml(GALLERY_DIR) + ' yet</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        files.forEach(function (name) {
+          var src = GALLERY_DIR + encodeURIComponent(name);
+          var caption = captionFor(name);
+
+          // Real <button> so the item is focusable and activates with Enter/Space.
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'gallery-item';
+          cell.setAttribute('aria-label', 'view ' + caption);
+
+          var img = document.createElement('img');
+          img.src = src;
+          img.alt = caption;
+          img.loading = 'lazy';
+
+          var cap = document.createElement('span');
+          cap.className = 'gallery-item-cap';
+          cap.textContent = caption; // textContent: no HTML injection from filenames
+
+          cell.appendChild(img);
+          cell.appendChild(cap);
+          cell.addEventListener('click', function () { openLightbox(src, caption, cell); });
+          grid.appendChild(cell);
+        });
+      }
+
+      // Option A: server-side directory listing (only works if the host enables autoindex)
+      function tryDirectoryListing() {
+        return fetch(GALLERY_DIR)
+          .then(function (r) { if (!r.ok) throw new Error('no listing'); return r.text(); })
+          .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var names = Array.prototype.map.call(doc.querySelectorAll('a'), function (a) {
+              try {
+                return decodeURIComponent((a.getAttribute('href') || '').split('/').pop());
+              } catch (e) { return ''; }
+            }).filter(function (n) { return IMG_EXT.test(n); });
+            if (!names.length) throw new Error('listing had no images');
+            return names;
+          });
+      }
+
+      // Option B: manifest.json in the folder, an array of filenames. Works on GitHub Pages.
+      function tryManifest() {
+        return fetch(GALLERY_DIR + 'manifest.json')
+          .then(function (r) { if (!r.ok) throw new Error('no manifest'); return r.json(); })
+          .then(function (names) {
+            if (!Array.isArray(names) || !names.length) throw new Error('empty manifest');
+            return names.filter(function (n) { return typeof n === 'string' && IMG_EXT.test(n); });
+          });
+      }
+
+      tryDirectoryListing()
+        .catch(tryManifest)
+        .then(renderGallery)
+        .catch(function () { renderGallery([]); });
+
+      function openLightbox(src, caption, trigger) {
+        lastFocus = trigger || null;
+        lbImg.src = src;
+        lbImg.alt = caption;
+        lbCap.textContent = caption;
+        lb.classList.add('open');
+        lbClose.focus();
+      }
+
+      function closeLightbox() {
+        lb.classList.remove('open');
+        lbImg.src = '';
+        if (lastFocus) lastFocus.focus();
+      }
+
+      lbClose.addEventListener('click', closeLightbox);
+      // Clicking the dimmed backdrop closes; clicking the image does not.
+      lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lb.classList.contains('open')) closeLightbox();
       });
-    }
-
-    // Option A: server-side directory listing (works on most static servers with autoindex on)
-    function tryDirectoryListing() {
-      return fetch(GALLERY_DIR)
-        .then(function(r) { if (!r.ok) throw new Error('no listing'); return r.text(); })
-        .then(function(html) {
-          var doc = new DOMParser().parseFromString(html, 'text/html');
-          var names = Array.prototype.map.call(doc.querySelectorAll('a'), function(a) {
-            return decodeURIComponent((a.getAttribute('href') || '').split('/').pop());
-          }).filter(function(n) { return IMG_EXT.test(n); });
-          if (!names.length) throw new Error('listing had no images');
-          return names;
-        });
-    }
-
-    // Option B: a manifest.json in the folder — just an array of filenames.
-    // e.g. assets/gallery/manifest.json → ["setup.jpg", "karting.png"]
-    // Handy for hosts (like GitHub Pages) that don't serve directory listings.
-    function tryManifest() {
-      return fetch(GALLERY_DIR + 'manifest.json')
-        .then(function(r) { if (!r.ok) throw new Error('no manifest'); return r.json(); })
-        .then(function(names) {
-          if (!Array.isArray(names) || !names.length) throw new Error('empty manifest');
-          return names.filter(function(n) { return IMG_EXT.test(n); });
-        });
-    }
-
-    tryDirectoryListing()
-      .catch(tryManifest)
-      .then(renderGallery)
-      .catch(function() { renderGallery([]); });
-
-    function openLightbox(src, caption) {
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox-cap').textContent = caption || '';
-      document.getElementById('lightbox').classList.add('open');
-    }
-    function closeLightbox(e) {
-      if (e && e.target.closest('img')) return;
-      document.getElementById('lightbox').classList.remove('open');
-    }
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
-    });
+    })();
   </script>
 </body>
 </html>

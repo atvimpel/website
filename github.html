@@ -1,169 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>atvi</title>
+  <title>github · atvi</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="github projects" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2268%22%20font-size%3D%2258%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22bold%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
-  <style>
-/* ── IBM Carbon ── g100 (default) and white themes ── */
-:root{
-  --bg:#161616; --layer:#262626; --layer-hover:#333333; --layer-2:#393939; --border:#393939; --border-strong:#6f6f6f;
-  --text:#f4f4f4; --text-2:#c6c6c6; --link:#78a9ff; --interactive:#4589ff; --focus:#ffffff;
-  --success:#42be65; --warning:#f1c21b; --error:#fa4d56; --inverse:#f4f4f4; --inverse-text:#161616;
-}
-[data-theme="light"]{
-  --bg:#ffffff; --layer:#f4f4f4; --layer-hover:#e8e8e8; --layer-2:#e0e0e0; --border:#e0e0e0; --border-strong:#8d8d8d;
-  --text:#161616; --text-2:#525252; --link:#0f62fe; --interactive:#0f62fe; --focus:#0f62fe;
-  --success:#198038; --warning:#8e6a00; --error:#da1e28; --inverse:#393939; --inverse-text:#ffffff;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font:400 14px/1.43 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.16px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
-ul{list-style:none} img{display:block;max-width:100%} a{color:inherit}
-button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
-:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-
-.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px;flex:none;padding-left:16px;border-bottom:1px solid var(--border)}
-.top-bar-brand{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.shell{flex:1;display:flex;min-height:0}
-.icon-rail{width:192px;flex:none;padding-top:16px;border-right:1px solid var(--border)}
-.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 16px;border-left:3px solid transparent;color:var(--text-2);font-weight:600;transition:background 70ms}
-.nav-item:hover{background:var(--layer-hover);color:var(--text)}
-.nav-item.active{background:var(--layer-2);border-left-color:var(--interactive);color:var(--text)}
-.nav-item i{width:16px;text-align:center}
-
-.main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth}
-.section{max-width:896px;margin:0 auto;padding:32px 32px 64px;display:flex;flex-direction:column;gap:16px}
-
-.section-header{font-size:12px;font-weight:600;color:var(--text-2);margin:0!important}
-.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px}
-.project-card{display:flex;background:var(--layer)}
-.project-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px;min-height:144px}
-.project-meta h3{font-size:16px;font-weight:600}
-.project-desc{color:var(--text-2)}
-.project-links{margin-top:auto}
-.link-out{display:inline-flex;align-items:center;gap:8px;padding-top:8px;color:var(--link);text-decoration:none}
-.link-out:hover{text-decoration:underline}
-.discord-card-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
-.discord-card-facts span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:12px;background:var(--layer-2);font-size:12px}
-.lang-badges{display:flex;flex-wrap:wrap;gap:8px}
-.lang-badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--layer-2);font-size:12px;font-weight:600}
-.lang-badge-dot{width:10px;height:10px;border-radius:50%;flex:none}
-.lang-badge-pct{color:var(--text-2);font-weight:400}
-.discord-activity-empty{padding:12px 0;border-top:1px solid var(--border-strong);color:var(--text-2)}
-
-@media (max-width:760px){
-  .shell{flex-direction:column}
-  .icon-rail{order:2;display:flex;width:100%;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--border)}
-  .nav-item{justify-content:center;height:48px;border-left:0;border-top:3px solid transparent}
-  .nav-item.active{border-top-color:var(--interactive)}
-  .section{padding:24px 16px 32px}
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
-  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="site.js"></script>
 </head>
 <body>
-  <!-- ─── Top Bar ─── -->
-  <div class="top-bar">
-    <span class="top-bar-brand">viiiiiiiiiiiiiimpel</span>
-  </div>
+  <div class="top-bar"><span class="top-bar-brand">viiiiiiiiiiiiiimpel</span></div>
   <div class="shell">
-    <!-- ─── Icon Rail ─── -->
-    <aside class="icon-rail">
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='about.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
-      <button type="button" class="nav-item active og-tooltip og-tooltip-left"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='gallery.html'"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
-      <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
-    </aside>
-    <!-- ─── Main ─── -->
-    <div class="main">
+    <nav class="icon-rail" aria-label="site">
+      <a class="nav-item og-tooltip" href="index.html" aria-label="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
+      <a class="nav-item og-tooltip" href="about.html" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
+      <a class="nav-item og-tooltip" href="github.html" aria-label="github" aria-current="page"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
+      <a class="nav-item og-tooltip" href="gallery.html" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
+      <button type="button" class="nav-item og-tooltip" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
+    </nav>
+    <main class="main">
       <div class="section" id="section-github">
         <div class="section-header">github projects</div>
-        <div class="projects-grid" id="gh-repos">
+        <div class="projects-grid" id="gh-repos" aria-live="polite">
           <div class="discord-activity-empty">loading repos...</div>
         </div>
       </div>
-    </div>
+    </main>
   </div>
-  <script>
-    function toggleTheme() {
-      var body = document.body;
-      body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-    }
-    function escHtml(str) {
-      if (!str) return '';
-      var d = document.createElement('div');
-      d.textContent = str;
-      return d.innerHTML;
-    }
 
-    // ─── GitHub repos + per-repo language percentages (same counter as index) ───
-    (function loadGithubRepos() {
-      var GH_USER = 'atvimpel';
+  <script>
+    (function () {
+      var DATA_URL = 'github-data.json';
       var host = document.getElementById('gh-repos');
-      if (!host) return;
+      var esc = window.escHtml;
+
       var LANG_COLORS = {
         JavaScript:'#f1e05a', TypeScript:'#3178c6', Python:'#3572A5', Go:'#00ADD8',
         Rust:'#dea584', HTML:'#e34c26', CSS:'#563d7c', Shell:'#89e051', Lua:'#000080',
         C:'#555555', 'C++':'#f34b7d', 'C#':'#178600', Java:'#b07219', Ruby:'#701516',
         PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
       };
-      function langBadgesHtml(langs) {
-        var grand = Object.values(langs).reduce(function(a, b) { return a + b; }, 0);
-        if (!grand) return '';
-        return Object.keys(langs)
-          .map(function(name) { return { name: name, bytes: langs[name] }; })
-          .sort(function(a, b) { return b.bytes - a.bytes; })
+
+      // Accepts either a bare array of repos or { repos: [...] }.
+      // Expected per-repo fields: name, description, html_url, stargazers_count, pushed_at, languages ({ name: bytes }), fork.
+      // If your generator uses different names, change only this function.
+      function normalize(data) {
+        var list = Array.isArray(data) ? data : (data && data.repos) || [];
+        return list
+          .filter(function (r) { return r && !r.fork; })
+          .map(function (r) {
+            return {
+              name: String(r.name || ''),
+              description: r.description || '',
+              url: /^https:\/\//.test(r.html_url || '') ? r.html_url : '',
+              stars: Number(r.stargazers_count) || 0,
+              pushed: r.pushed_at ? new Date(r.pushed_at) : null,
+              languages: r.languages || {}
+            };
+          });
+      }
+
+      function langBadges(langs) {
+        var names = Object.keys(langs);
+        var total = names.reduce(function (sum, n) { return sum + (Number(langs[n]) || 0); }, 0);
+        if (!total) return '';
+        return names
+          .map(function (n) { return { name: n, bytes: Number(langs[n]) || 0 }; })
+          .sort(function (a, b) { return b.bytes - a.bytes; })
           .slice(0, 3)
-          .map(function(l) {
-            var pct = Math.round((l.bytes / grand) * 100);
+          .map(function (l) {
+            var pct = Math.round((l.bytes / total) * 100);
             var color = LANG_COLORS[l.name] || 'var(--border-strong)';
-            return '<span class="lang-badge"><span class="lang-badge-dot" style="background:' + color + '"></span>' +
-              escHtml(l.name) + ' <span class="lang-badge-pct">' + pct + '%</span></span>';
+            return '<span class="lang-badge"><span class="lang-badge-dot" style="background:' + esc(color) + '"></span>' +
+              esc(l.name) + ' <span class="lang-badge-pct">' + pct + '%</span></span>';
           }).join('');
       }
-      fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=updated&per_page=12')
-        .then(function(r) { if (!r.ok) throw new Error('bad response'); return r.json(); })
-        .then(function(repos) {
-          var nonForks = repos.filter(function(repo) { return !repo.fork; });
-          return Promise.all(nonForks.map(function(repo) {
-            return fetch(repo.languages_url)
-              .then(function(res) { return res.ok ? res.json() : {}; })
-              .catch(function() { return {}; })
-              .then(function(langs) { return { repo: repo, langs: langs }; });
-          }));
-        })
-        .then(function(items) {
-          host.innerHTML = '';
-          if (!items.length) {
-            host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>';
-            return;
-          }
-          items.forEach(function(item) {
-            var repo = item.repo;
-            var card = document.createElement('article');
-            card.className = 'project-card';
-            var updated = new Date(repo.pushed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-            card.innerHTML =
-              '<div class="project-body">' +
-                '<div class="project-meta"><h3>' + escHtml(repo.name) + '</h3></div>' +
-                '<p class="project-desc">' + escHtml(repo.description || 'no description yet') + '</p>' +
-                '<div class="lang-badges">' + langBadgesHtml(item.langs) + '</div>' +
-                '<div class="discord-card-facts">' +
-                  '<span><i class="fa-solid fa-star"></i> ' + repo.stargazers_count + '</span>' +
-                  '<span>updated ' + updated + '</span>' +
-                '</div>' +
-                '<div class="project-links"><a class="link-out" href="' + repo.html_url + '" target="_blank"><i class="fa-brands fa-github"></i> repo</a></div>' +
-              '</div>';
-            host.appendChild(card);
-          });
-        })
-        .catch(function() {
+
+      function render(repos) {
+        if (!repos.length) {
+          host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>';
+          return;
+        }
+        host.innerHTML = repos.map(function (r) {
+          var updated = r.pushed && !isNaN(r.pushed)
+            ? r.pushed.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+            : 'unknown';
+          var link = r.url
+            ? '<a class="link-out" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> repo</a>'
+            : '';
+          return '<article class="project-card"><div class="project-body">' +
+            '<div class="project-meta"><h3>' + esc(r.name) + '</h3></div>' +
+            '<p class="project-desc">' + esc(r.description || 'no description yet') + '</p>' +
+            '<div class="lang-badges">' + langBadges(r.languages) + '</div>' +
+            '<div class="discord-card-facts">' +
+              '<span><i class="fa-solid fa-star" aria-hidden="true"></i> ' + r.stars + '<span class="sr-only"> stars</span></span>' +
+              '<span>updated ' + esc(updated) + '</span>' +
+            '</div>' +
+            '<div class="project-links">' + link + '</div>' +
+          '</div></article>';
+        }).join('');
+      }
+
+      fetch(DATA_URL, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(normalize)
+        .then(render)
+        .catch(function (err) {
+          console.error('github-data.json failed to load:', err);
           host.innerHTML = '<div class="discord-activity-empty">couldnt load github repos right now</div>';
         });
     })();

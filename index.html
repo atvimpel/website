@@ -4,58 +4,31 @@
   <title>atvi</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="a site," />
+  <meta name="description" content="a site" />
   <meta property="og:title" content="flag site" />
   <meta property="og:description" content="do solar panels need electricity? like i get they generate it but surely they need to be plugged in to do something" />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2272%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2262%22%20font-weight%3D%22700%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
   <style>
-/* ── IBM Carbon ── g100 (default) and white themes ── */
-:root{
-  --bg:#161616; --layer:#262626; --layer-hover:#333333; --layer-2:#393939; --border:#393939; --border-strong:#6f6f6f;
-  --text:#f4f4f4; --text-2:#c6c6c6; --link:#78a9ff; --interactive:#4589ff; --focus:#ffffff;
-  --success:#42be65; --warning:#f1c21b; --error:#fa4d56; --inverse:#f4f4f4; --inverse-text:#161616;
-}
-[data-theme="light"]{
-  --bg:#ffffff; --layer:#f4f4f4; --layer-hover:#e8e8e8; --layer-2:#e0e0e0; --border:#e0e0e0; --border-strong:#8d8d8d;
-  --text:#161616; --text-2:#525252; --link:#0f62fe; --interactive:#0f62fe; --focus:#0f62fe;
-  --success:#198038; --warning:#8e6a00; --error:#da1e28; --inverse:#393939; --inverse-text:#ffffff;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font:400 14px/1.43 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.16px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
-ul{list-style:none} img{display:block;max-width:100%} a{color:inherit}
-button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
-:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-
-/* UI shell header */
-.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px;flex:none;padding-left:16px;border-bottom:1px solid var(--border)}
-.top-bar-brand{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top-bar-discord{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-left:1px solid var(--border);color:var(--text-2);white-space:nowrap}
+/* ── home-only rules (shared base lives in styles.css) ── */
+.top-bar-discord{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-left:1px solid var(--border);color:var(--text-2);white-space:nowrap;min-width:0}
 .discord-pill-dot{width:8px;height:8px;border-radius:50%;flex:none}
 .discord-pill-text{overflow:hidden;text-overflow:ellipsis}
 .discord-online{background:var(--success)} .discord-idle{background:var(--warning)} .discord-dnd{background:var(--error)} .discord-offline{background:var(--border-strong)}
 
-/* side nav */
-.shell{flex:1;display:flex;min-height:0}
-.icon-rail{width:192px;flex:none;padding-top:16px;border-right:1px solid var(--border)}
-.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 16px;border-left:3px solid transparent;color:var(--text-2);font-weight:600;transition:background 70ms}
-.nav-item:hover{background:var(--layer-hover);color:var(--text)}
-.nav-item.active{background:var(--layer-2);border-left-color:var(--interactive);color:var(--text)}
-.nav-item i{width:16px;text-align:center}
+.section-header{margin:16px 0 0!important}
+.section-header-row{display:flex;align-items:center;justify-content:space-between}
+.section-header-row .link-out{padding:0;font-size:12px;font-weight:600}
 
-.main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth}
-.section{max-width:896px;margin:0 auto;padding:32px 32px 64px;display:flex;flex-direction:column;gap:16px}
-.card-titlebar{display:none}
-
-/* tiles */
-.og-card{background:var(--layer);transition:background 70ms}
+.og-card{transition:background 70ms}
+a.og-card,button.og-card{text-decoration:none;color:inherit}
+a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
 .discord-card-hero{margin-bottom:1px}
 .discord-card-hero .discord-card-name{font-size:22px}
 .discord-card-hero .og-avatar-md{width:64px;height:64px}
-button.og-card:hover{background:var(--layer-hover)}
 .discord-card{display:flex;flex-direction:column;width:100%;padding:16px}
 .discord-card-cover{display:flex;justify-content:space-between;width:100%;margin-bottom:16px}
 .discord-card-cover-mark{font-weight:600}
@@ -68,13 +41,11 @@ button.og-card:hover{background:var(--layer-hover)}
 .discord-avatar-status{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--layer);background:var(--border-strong)}
 .discord-avatar-status.discord-online{background:var(--success)} .discord-avatar-status.discord-idle{background:var(--warning)} .discord-avatar-status.discord-dnd{background:var(--error)}
 .discord-card-info{flex:1;min-width:0;display:flex;flex-direction:column}
-.discord-card-name{font-size:16px;font-weight:600;overflow-wrap:anywhere}
-.discord-card-user{font-size:12px;color:var(--text-2)}
-.og-badge,.discord-card-facts span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:12px;background:var(--layer-2);font-size:12px}
+.og-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:12px;background:var(--layer-2);font-size:12px}
 .og-badge-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
-.og-badge-success{color:var(--success)} .og-badge-warning{color:var(--warning)} .og-badge-error{color:var(--error)}
-.discord-card-facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.discord-card-activity-label,.info-title,.section-header{font-size:12px;font-weight:600;color:var(--text-2)}
+.og-badge-success{color:var(--success)} .og-badge-warning{color:var(--warning)} .og-badge-error{color:var(--error)} .og-badge-muted{color:var(--text-2)}
+.discord-card-facts{margin:16px 0}
+.discord-card-activity-label,.info-title{font-size:12px;font-weight:600;color:var(--text-2)}
 .discord-card-activity-label{margin-bottom:8px}
 .discord-card-activity{display:flex;flex-direction:column;gap:1px}
 .discord-activity-empty,.discord-activity-item,.discord-custom-status{padding:12px 0;border-top:1px solid var(--border-strong)}
@@ -88,48 +59,22 @@ button.og-card:hover{background:var(--layer-hover)}
 .discord-progress+.discord-timer{position:relative;width:max-content;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .discord-progress span{display:block;height:100%;background:var(--interactive)}
 
-/* structured list */
 .info-card{padding:16px}
 .info-title{margin-bottom:8px}
 .info-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-top:1px solid var(--border)}
 .info-k{color:var(--text-2)}
 .info-v{font:400 12px 'IBM Plex Mono',ui-monospace,monospace;text-align:right;overflow-wrap:anywhere}
 .badge-row{display:flex;flex-wrap:wrap;gap:8px}
-.lang-badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--layer-2);font-size:12px;font-weight:600}
-.lang-badge-dot{width:10px;height:10px;border-radius:50%;flex:none}
-.lang-badge-pct{color:var(--text-2);font-weight:400}
 
-.section-header{margin:16px 0 0!important}
-.section-header-row{display:flex;align-items:center;justify-content:space-between}
-.section-header-row .link-out{padding:0;font-size:12px;font-weight:600}
-.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px}
-.project-card{display:flex;background:var(--layer)}
-.project-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px;min-height:144px}
-.project-meta h3{font-size:16px;font-weight:600}
-.project-desc{color:var(--text-2)}
-.project-links{margin-top:auto}
-.link-out{display:inline-flex;align-items:center;gap:8px;padding-top:8px;color:var(--link);text-decoration:none}
-.link-out:hover{text-decoration:underline}
-
-/* ghost buttons */
 .card-row{display:flex;flex-wrap:wrap;gap:1px}
 .card-row .og-card{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:32px;flex:1;min-width:160px;height:48px;padding:0 16px;color:var(--link)}
 
-.toast{position:fixed;right:16px;top:64px;padding:12px 16px;background:var(--inverse);color:var(--inverse-text);opacity:0;pointer-events:none;transition:opacity 150ms}
-
 @media (max-width:760px){
-  .shell{flex-direction:column}
-  .icon-rail{order:2;display:flex;width:100%;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--border)}
-  .nav-item{justify-content:center;height:48px;border-left:0;border-top:3px solid transparent}
-  .nav-item.active{border-top-color:var(--interactive)}
   .top-bar-discord{max-width:55%}
-  .section{padding:24px 16px 32px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-  <!-- ─── Top Bar ─── -->
   <div class="top-bar">
     <span class="top-bar-brand">viiiiiiiiiiiiiimpel</span>
     <div class="top-bar-discord" id="discord-pill">
@@ -138,19 +83,17 @@ button.og-card:hover{background:var(--layer-hover)}
     </div>
   </div>
   <div class="shell">
-    <!-- ─── Icon Rail ─── -->
-    <aside class="icon-rail">
-      <button type="button" class="nav-item active og-tooltip og-tooltip-left"><i class="fa-solid fa-house"></i><span class="og-tooltip-content">home</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='about.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='github.html'"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='gallery.html'"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
-      <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
-    </aside>
-    <!-- ─── Main ─── -->
-    <div class="main" id="main-stage">
-      <!-- ─── ABOUT ─── -->
+    <nav class="icon-rail" aria-label="site">
+      <a class="nav-item active og-tooltip" href="index.html" aria-label="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
+      <a class="nav-item og-tooltip" href="about.html" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
+      <a class="nav-item og-tooltip" href="github.html" aria-label="github"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
+      <a class="nav-item og-tooltip" href="gallery.html" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
+      <button type="button" class="nav-item og-tooltip" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
+    </nav>
+
+    <main class="main" id="main-stage">
       <div class="section" id="section-about">
-        <button type="button" class="og-card discord-card discord-card-hero" id="discord-card" style="text-decoration:none;color:inherit;" onclick="window.open('https://discord.com/users/1144983905317949512','_blank')">
+        <a class="og-card discord-card discord-card-hero" id="discord-card" href="https://discord.com/users/1144983905317949512" target="_blank" rel="noopener noreferrer">
           <div class="discord-card-cover" aria-hidden="true"><span class="discord-card-cover-mark">discord</span><span class="discord-card-open">open profile <i class="fa-solid fa-arrow-up-right-from-square"></i></span></div>
           <div class="discord-card-main">
             <div class="discord-card-header">
@@ -161,13 +104,14 @@ button.og-card:hover{background:var(--layer-hover)}
               </div>
               <span class="discord-card-status" id="dc-status-label"><span class="og-badge og-badge-muted og-badge-dot">offline</span></span>
             </div>
-          <div class="discord-card-facts"><span class="discord-live-fact"><i class="fa-solid fa-circle-check"></i> active profile</span><span>since 2023</span></div>
+            <div class="discord-card-facts"><span class="discord-live-fact"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> active profile</span><span>since 2023</span></div>
             <div class="discord-card-activity-label">currently</div>
           </div>
           <div class="discord-card-activity" id="dc-activity">
             <div class="discord-activity-empty">not doing anything right now, that's serious</div>
           </div>
-        </button>
+        </a>
+
         <div class="og-card info-card">
           <div class="info-title">about</div>
           <ul class="info-list" id="info-list">
@@ -181,109 +125,46 @@ button.og-card:hover{background:var(--layer-hover)}
             <span class="og-badge">loading...</span>
           </div>
         </div>
-        <div class="section-header section-header-row" style="margin-top:12px;"><span>projects</span><a class="link-out" href="github.html">see more <i class="fa-solid fa-arrow-right"></i></a></div>
+
+        <div class="section-header section-header-row" style="margin-top:12px;"><span>projects</span><a class="link-out" href="github.html">see more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
         <div class="projects-grid">
-          <article class="project-card" data-tags="design-system,tokens,css">
+          <article class="project-card">
             <div class="project-body">
-              <div class="project-meta">
-                <h3>vimpel</h3>
-              </div>
-              <p class="project-desc">i got sick of rate limits so i just made my own harness, byok</p></div>
+              <div class="project-meta"><h3>vimpel</h3></div>
+              <p class="project-desc">i got sick of rate limits so i just made my own harness, byok</p>
+            </div>
           </article>
-          <article class="project-card" data-tags="agents,router,go">
+          <article class="project-card">
             <div class="project-body">
-              <div class="project-meta">
-                <h3>llm apis</h3>
-              </div>
-              <p class="project-desc">omniroute and my harness vimpel, ez 1.3b total used tokens</p><div class="project-links">
+              <div class="project-meta"><h3>llm apis</h3></div>
+              <p class="project-desc">omniroute and my harness vimpel, ez 1.3b total used tokens</p>
+            </div>
+          </article>
+          <article class="project-card">
+            <div class="project-body">
+              <div class="project-meta"><h3>poli</h3></div>
+              <p class="project-desc">pacman wrapper. currently fixing so i'd prefer if you didn't look at it right now</p>
+              <div class="project-links">
+                <a class="link-out" href="https://github.com/atvimpel/poli-cli" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> repo</a>
               </div>
             </div>
           </article>
-          <article class="project-card" data-tags="cli,python,package-manager">
-            <div class="project-body">
-              <div class="project-meta">
-                <h3>poli</h3>
-              </div>
-              <p class="project-desc">pacman wrapper. currently fixing so i'd prefer if you didn't look at it right now</p><div class="project-links">
-                <a class="link-out" href="https://github.com/krazi49/poli" target="_blank"><i class="fa-brands fa-github"></i> repo</a>
-              </div>
-            </div>
-          </article>
-          
         </div>
+
         <div class="section-header" style="margin-top:4px;">elsewhere</div>
         <div class="card-row">
-          <button type="button" class="og-card" onclick="window.open('https://github.com/atvimpel','_blank')"><i class="fa-brands fa-github"></i> github</button>
-          <button type="button" class="og-card" onclick="window.open('https://passportdex.com/krrazi','_blank')"><i class="fa-solid fa-passport"></i> passport</button>
-          <button type="button" class="og-card" onclick="window.open('https://pitwall.me','_blank')"><i class="fa-solid fa-tower-broadcast"></i> timing</button>
-          <button type="button" class="og-card" onclick="window.open('https://last.fm/user/REPLACE_ME','_blank')"><i class="fa-brands fa-lastfm"></i> last.fm</button>
+          <a class="og-card" href="https://github.com/atvimpel" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> github</a>
+          <a class="og-card" href="https://passportdex.com/krrazi" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-passport" aria-hidden="true"></i> passport</a>
+          <a class="og-card" href="https://pitwall.me" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> timing</a>
+          <a class="og-card" href="https://last.fm/user/silvermanch" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-lastfm" aria-hidden="true"></i> last.fm</a>
         </div>
       </div>
-      <!-- Projects and /now moved/removed per user request -->
-        </div>
-      </div>
-    </div>
+    </main>
   </div>
-  <div class="toast" id="toast">copied!</div>
+
+  <script src="site.js"></script>
   <script>
-    // ─── Greeting ───
-    // ─── Navigation: scroll-snap deck (no chrome) ───
-    var pageOrder = ['about'];
-    var deckMeta = { about:'about' };
-    pageOrder.forEach(function(p) {
-      var sec = document.getElementById('section-' + p);
-      if (!sec) return;
-      var bar = document.createElement('div');
-      bar.className = 'card-titlebar';
-      bar.innerHTML = '<span class="card-titlebar-name">' + deckMeta[p] + '</span>';
-      sec.insertBefore(bar, sec.firstChild);
-    });
-    // jump to a section from the rail
-    function goPage(p) {
-      var el = document.getElementById('section-' + p);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    // highlight the rail button for the room currently in view
-    var navLinks = {};
-    document.querySelectorAll('.icon-rail .nav-item[data-page]').forEach(function(b) {
-      navLinks[b.getAttribute('data-page')] = b;
-    });
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function(entries) {
-        entries.forEach(function(en) {
-          if (en.isIntersecting) {
-            Object.keys(navLinks).forEach(function(k) { navLinks[k].classList.remove('active'); });
-            var key = en.target.id.replace('section-', '');
-            if (navLinks[key]) navLinks[key].classList.add('active');
-          }
-        });
-      }, { root: document.getElementById('main-stage'), threshold: 0.5 });
-      pageOrder.forEach(function(p) {
-        var s = document.getElementById('section-' + p);
-        if (s) io.observe(s);
-      });
-    }
-    // ─── Theme ───
-    function toggleTheme() {
-      var body = document.body;
-      body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-    }
-    // ─── Toast ───
-    function showToast(msg) {
-      var t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.opacity = '1';
-      setTimeout(function() { t.style.opacity = '0'; }, 1200);
-    }
-    function copyColor(c) {
-      navigator.clipboard.writeText(c).then(function() { showToast('copied ' + c); });
-    }
-    function byId(id) { return document.getElementById(id); }
-    function tv(id, val) { var el = byId(id); if (el) el.textContent = val || '—'; }
-    // ─── Init ───
-    // ─── Lumina tabs ───
-    _calendarAnimated = true;
-    // ─── Discord Presence (Lanyard) ───
+    // ─── Discord presence (Lanyard) ───
     var DISCORD_ID = '1144983905317949512';
     var STATUS_MAP = {
       online: { dot: 'discord-online', label: 'online' },
@@ -291,6 +172,8 @@ button.og-card:hover{background:var(--layer-hover)}
       dnd: { dot: 'discord-dnd', label: 'do not disturb' },
       offline: { dot: 'discord-offline', label: 'offline' }
     };
+    var discordTimers = [];
+
     function avatarUrl(hash, id, size) {
       if (!hash || !id) return '';
       var ext = hash.indexOf('a_') === 0 ? 'gif' : 'webp';
@@ -318,150 +201,6 @@ button.og-card:hover{background:var(--layer-hover)}
       var dot = document.querySelector('.discord-avatar-status');
       if (dot) dot.className = 'discord-avatar-status ' + statusInfo.dot;
     }
-    function updateDiscord() {
-      var pill = document.getElementById('discord-pill');
-      if (!pill) return;
-      fetch('https://api.lanyard.rest/v1/users/' + DISCORD_ID, { cache: 'no-store' })
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-          if (!res.success || !res.data) throw new Error('no data');
-          var d = res.data;
-           var statusInfo = STATUS_MAP[d.discord_status] || STATUS_MAP.offline;
-           updateStatusVisual(statusInfo);
-          // ── activity text for pill ──
-          var activityText = '';
-          if (d.activities && d.activities.length) {
-            var topAct = d.activities[0];
-            if (topAct.type === 2 && d.spotify) {
-              activityText = d.spotify.song + ' — ' + d.spotify.artist;
-            } else if (topAct.type === 0) {
-              activityText = topAct.name + (topAct.state ? ': ' + topAct.state : '');
-            } else if (topAct.type === 4 && topAct.state) {
-              activityText = topAct.state;
-            } else if (topAct.state) {
-              activityText = topAct.state;
-            } else if (topAct.details) {
-              activityText = topAct.details;
-            }
-          }
-          var truncated = activityText.length > 40
-            ? activityText.substring(0, 38) + '..'
-            : activityText;
-          // ── update pill ──
-          pill.querySelector('.discord-pill-dot').className = 'discord-pill-dot ' + statusInfo.dot;
-          pill.querySelector('.discord-pill-text').textContent = truncated || statusInfo.label;
-          // ── update full card ──
-          var card = document.getElementById('discord-card');
-          if (card) {
-            // avatar
-            var avatarEl = document.getElementById('dc-avatar');
-            if (avatarEl && d.discord_user) {
-              avatarEl.src = d.discord_user.avatar
-                ? avatarUrl(d.discord_user.avatar, d.discord_user.id, 128)
-                : 'https://cdn.discordapp.com/embed/avatars/0.png';
-              avatarEl.onerror = function() { this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'; };
-            }
-            // name
-            var nameEl = document.getElementById('dc-name');
-            if (nameEl) {
-              nameEl.textContent = d.discord_user.display_name || d.discord_user.global_name || d.discord_user.username;
-            }
-            // username
-            var userEl = document.getElementById('dc-user');
-            if (userEl) {
-              userEl.textContent = d.discord_user.discriminator && d.discord_user.discriminator !== '0'
-                ? d.discord_user.username + '#' + d.discord_user.discriminator
-                : '@' + d.discord_user.username;
-            }
-            // status label
-            var statusLabel = document.getElementById('dc-status-label');
-            if (statusLabel) {
-              var badge = statusLabel.querySelector('.og-badge');
-              if (badge) {
-                badge.className = 'og-badge og-badge-dot ' + (statusInfo.dot === 'discord-online' ? 'og-badge-success' : statusInfo.dot === 'discord-idle' ? 'og-badge-warning' : statusInfo.dot === 'discord-dnd' ? 'og-badge-error' : 'og-badge-muted');
-                badge.lastChild.textContent = statusInfo.label;
-              }
-            }
-            // activity
-            var activityEl = document.getElementById('dc-activity');
-            if (activityEl) {
-              activityEl.innerHTML = '';
-              discordTimers = [];
-              // spotify first (most interesting)
-              if (d.spotify && d.listening_to_spotify) {
-                var spotDiv = document.createElement('div');
-                spotDiv.className = 'discord-activity-item';
-                spotDiv.innerHTML = '';
-                 var spotImg = document.createElement('img');
-                 spotImg.className = 'discord-activity-art';
-                 spotImg.src = d.spotify.album_art_url || '';
-                 spotImg.alt = '';
-                 setImageFallback(spotImg, 'fa-music');
-                spotDiv.appendChild(spotImg);
-                var spotMeta = document.createElement('div');
-                spotMeta.className = 'discord-activity-meta';
-                spotMeta.innerHTML = '<div class="discord-activity-name"><i class="fa-brands fa-spotify"></i> ' + escHtml(d.spotify.song) + '</div>'
-                  + '<div class="discord-activity-detail">' + escHtml(d.spotify.artist) + '</div>'
-                  + '<div class="discord-activity-detail">' + escHtml(d.spotify.album) + '</div>';
-                spotDiv.appendChild(spotMeta);
-                attachTimer(spotMeta, d.spotify.timestamps);
-                activityEl.appendChild(spotDiv);
-              }
-              // other activities (skip custom status, skip spotify since it's handled)
-              var shownSpotify = d.spotify && d.listening_to_spotify;
-              if (d.activities && d.activities.length) {
-                for (var i = 0; i < d.activities.length; i++) {
-                  var act = d.activities[i];
-                  if (act.type === 4) continue; // skip custom status
-                  if (act.type === 2 && shownSpotify) continue; // already shown spotify
-                  var actDiv = document.createElement('div');
-                  actDiv.className = 'discord-activity-item';
-                  var actImg = '';
-                   var imgUrl = activityAssetUrl(act);
-                   var icon = act.type === 2 ? 'fa-music' : 'fa-gamepad';
-                   if (imgUrl) {
-                     actImg = '<img class="discord-activity-art" src="' + imgUrl + '" alt="" />';
-                  } else {
-                    actImg = '<div class="discord-activity-art discord-activity-art-placeholder"><i class="fa-solid ' + icon + '"></i></div>';
-                  }
-                  var actDetails = '';
-                  if (act.details) actDetails += '<div class="discord-activity-name">' + escHtml(act.details) + '</div>';
-                  if (act.state) actDetails += '<div class="discord-activity-detail">' + escHtml(act.state) + '</div>';
-                  var album = act.type === 2 && act.assets && act.assets.large_text;
-                  if (album) actDetails += '<div class="discord-activity-detail">' + escHtml(album) + '</div>';
-                  if (!actDetails) actDetails = '<div class="discord-activity-name">' + escHtml(act.name || 'unknown activity') + '</div>';
-                   actDiv.innerHTML = actImg + '<div class="discord-activity-meta">' + actDetails + '</div>';
-                   var renderedImg = actDiv.querySelector('img');
-                   if (renderedImg) setImageFallback(renderedImg, icon);
-                  activityEl.appendChild(actDiv);
-                  attachTimer(actDiv.querySelector('.discord-activity-meta'), act.timestamps);
-                }
-              }
-              if (!activityEl.children.length) {
-                activityEl.innerHTML = '<div class="discord-activity-empty">no activity right now</div>';
-              }
-              // custom status as a tag if present
-              if (d.activities) {
-                for (var j = 0; j < d.activities.length; j++) {
-                  if (d.activities[j].type === 4 && d.activities[j].state) {
-                    var cs = d.activities[j];
-                    var csEl = document.createElement('div');
-                    csEl.className = 'discord-custom-status';
-                    csEl.innerHTML = (cs.emoji && cs.emoji.name ? cs.emoji.name + ' ' : '') + escHtml(cs.state);
-                    activityEl.insertBefore(csEl, activityEl.firstChild);
-                  }
-                }
-              }
-            }
-          }
-        })
-        .catch(function() {
-          pill.querySelector('.discord-pill-dot').className = 'discord-pill-dot discord-offline';
-          pill.querySelector('.discord-pill-text').textContent = 'offline';
-        });
-    }
-    // ─── Lanyard timestamps: elapsed / remaining + progress ───
-    var discordTimers = [];
     function attachTimer(host, ts) {
       if (!host || !ts || !ts.start) return;
       var wrap = document.createElement('div');
@@ -485,7 +224,6 @@ button.og-card:hover{background:var(--layer-hover)}
           var pct = Math.min(100, Math.max(0, ((now - t.start) / (t.end - t.start)) * 100));
           t.el.textContent = left > 0 ? fmtDuration(left) + ' left' : 'ended';
           if (t.bar) t.bar.style.width = pct + '%';
-          // label sits under the bar's leading edge and stays inside both ends
           t.el.style.left = pct + '%';
           t.el.style.transform = 'translateX(-' + pct + '%)';
         } else {
@@ -493,35 +231,155 @@ button.og-card:hover{background:var(--layer-hover)}
         }
       });
     }
-    setInterval(tickDiscordTimers, 1000);
-    function escHtml(str) {
-      if (!str) return '';
-      var d = document.createElement('div');
-      d.textContent = str;
-      return d.innerHTML;
+
+    function updateDiscord() {
+      var pill = document.getElementById('discord-pill');
+      if (!pill) return;
+      fetch('https://api.lanyard.rest/v1/users/' + DISCORD_ID, { cache: 'no-store' })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (!res.success || !res.data) throw new Error('no data');
+          var d = res.data;
+          var statusInfo = STATUS_MAP[d.discord_status] || STATUS_MAP.offline;
+          updateStatusVisual(statusInfo);
+
+          // pill text
+          var activityText = '';
+          if (d.activities && d.activities.length) {
+            var topAct = d.activities[0];
+            if (topAct.type === 2 && d.spotify) {
+              activityText = d.spotify.song + ' — ' + d.spotify.artist;
+            } else if (topAct.type === 0) {
+              activityText = topAct.name + (topAct.state ? ': ' + topAct.state : '');
+            } else if (topAct.state) {
+              activityText = topAct.state;
+            } else if (topAct.details) {
+              activityText = topAct.details;
+            }
+          }
+          var truncated = activityText.length > 40 ? activityText.substring(0, 38) + '..' : activityText;
+          pill.querySelector('.discord-pill-dot').className = 'discord-pill-dot ' + statusInfo.dot;
+          pill.querySelector('.discord-pill-text').textContent = truncated || statusInfo.label;
+
+          // card
+          var user = d.discord_user || {};
+          var avatarEl = document.getElementById('dc-avatar');
+          if (avatarEl && d.discord_user) {
+            avatarEl.src = user.avatar ? avatarUrl(user.avatar, user.id, 128) : 'https://cdn.discordapp.com/embed/avatars/0.png';
+            avatarEl.onerror = function() { this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'; };
+          }
+          var nameEl = document.getElementById('dc-name');
+          if (nameEl) nameEl.textContent = user.display_name || user.global_name || user.username || '—';
+          var userEl = document.getElementById('dc-user');
+          if (userEl) {
+            userEl.textContent = user.discriminator && user.discriminator !== '0'
+              ? user.username + '#' + user.discriminator
+              : '@' + (user.username || '');
+          }
+          var statusLabel = document.getElementById('dc-status-label');
+          var badge = statusLabel && statusLabel.querySelector('.og-badge');
+          if (badge) {
+            var tone = statusInfo.dot === 'discord-online' ? 'og-badge-success'
+              : statusInfo.dot === 'discord-idle' ? 'og-badge-warning'
+              : statusInfo.dot === 'discord-dnd' ? 'og-badge-error' : 'og-badge-muted';
+            badge.className = 'og-badge og-badge-dot ' + tone;
+            badge.lastChild.textContent = statusInfo.label;
+          }
+
+          // activity list
+          var activityEl = document.getElementById('dc-activity');
+          if (activityEl) {
+            activityEl.innerHTML = '';
+            discordTimers = [];
+            var shownSpotify = d.spotify && d.listening_to_spotify;
+
+            if (shownSpotify) {
+              var spotDiv = document.createElement('div');
+              spotDiv.className = 'discord-activity-item';
+              var spotImg = document.createElement('img');
+              spotImg.className = 'discord-activity-art';
+              spotImg.src = d.spotify.album_art_url || '';
+              spotImg.alt = '';
+              setImageFallback(spotImg, 'fa-music');
+              spotDiv.appendChild(spotImg);
+              var spotMeta = document.createElement('div');
+              spotMeta.className = 'discord-activity-meta';
+              spotMeta.innerHTML = '<div class="discord-activity-name"><i class="fa-brands fa-spotify" aria-hidden="true"></i> ' + escHtml(d.spotify.song) + '</div>'
+                + '<div class="discord-activity-detail">' + escHtml(d.spotify.artist) + '</div>'
+                + '<div class="discord-activity-detail">' + escHtml(d.spotify.album) + '</div>';
+              spotDiv.appendChild(spotMeta);
+              attachTimer(spotMeta, d.spotify.timestamps);
+              activityEl.appendChild(spotDiv);
+            }
+
+            (d.activities || []).forEach(function(act) {
+              if (act.type === 4) return;               // custom status, handled below
+              if (act.type === 2 && shownSpotify) return; // already shown as spotify
+              var actDiv = document.createElement('div');
+              actDiv.className = 'discord-activity-item';
+              var icon = act.type === 2 ? 'fa-music' : 'fa-gamepad';
+              var imgUrl = activityAssetUrl(act);
+              var actImg = imgUrl
+                ? '<img class="discord-activity-art" src="' + escHtml(imgUrl) + '" alt="" />'
+                : '<div class="discord-activity-art discord-activity-art-placeholder"><i class="fa-solid ' + icon + '" aria-hidden="true"></i></div>';
+              var actDetails = '';
+              if (act.details) actDetails += '<div class="discord-activity-name">' + escHtml(act.details) + '</div>';
+              if (act.state) actDetails += '<div class="discord-activity-detail">' + escHtml(act.state) + '</div>';
+              var album = act.type === 2 && act.assets && act.assets.large_text;
+              if (album) actDetails += '<div class="discord-activity-detail">' + escHtml(album) + '</div>';
+              if (!actDetails) actDetails = '<div class="discord-activity-name">' + escHtml(act.name || 'unknown activity') + '</div>';
+              actDiv.innerHTML = actImg + '<div class="discord-activity-meta">' + actDetails + '</div>';
+              var renderedImg = actDiv.querySelector('img');
+              if (renderedImg) setImageFallback(renderedImg, icon);
+              activityEl.appendChild(actDiv);
+              attachTimer(actDiv.querySelector('.discord-activity-meta'), act.timestamps);
+            });
+
+            if (!activityEl.children.length) {
+              activityEl.innerHTML = '<div class="discord-activity-empty">no activity right now</div>';
+            }
+
+            // custom status goes on top
+            (d.activities || []).forEach(function(act) {
+              if (act.type === 4 && act.state) {
+                var csEl = document.createElement('div');
+                csEl.className = 'discord-custom-status';
+                csEl.textContent = (act.emoji && act.emoji.name ? act.emoji.name + ' ' : '') + act.state;
+                activityEl.insertBefore(csEl, activityEl.firstChild);
+              }
+            });
+          }
+        })
+        .catch(function() {
+          pill.querySelector('.discord-pill-dot').className = 'discord-pill-dot discord-offline';
+          pill.querySelector('.discord-pill-text').textContent = 'offline';
+        });
     }
+
+    setInterval(tickDiscordTimers, 1000);
     updateDiscord();
     setInterval(updateDiscord, 15000);
 
-    // ─── GitHub stats: pre-built by Actions into github-stats.json ───
+    // ─── GitHub stats: pre-built by the Actions workflow into github-stats.json ───
     // No live api.github.com calls, no token in the browser.
-    // Commits are also computed by the workflow (events + compare), not here.
     (function loadGithubStats() {
-      var starsEl = document.querySelector('#info-stars .info-v');
-      var commitsEl = document.querySelector('#info-commits .info-v');
+      var starsRow = document.getElementById('info-stars');
+      var commitsRow = document.getElementById('info-commits');
+      var starsEl = starsRow && starsRow.querySelector('.info-v');
+      var commitsEl = commitsRow && commitsRow.querySelector('.info-v');
       var LANG_COLORS = {
         JavaScript:'#f1e05a', TypeScript:'#3178c6', Python:'#3572A5', Go:'#00ADD8',
         Rust:'#dea584', HTML:'#e34c26', CSS:'#563d7c', Shell:'#89e051', Lua:'#000080',
         C:'#555555', 'C++':'#f34b7d', 'C#':'#178600', Java:'#b07219', Ruby:'#701516',
-        PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
+        PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54', 'Vim Script':'#199f4b', GLSL:'#5686a5'
       };
       var langBadges = document.getElementById('lang-badges');
       fetch('github-stats.json', { cache: 'no-store' })
-        .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function(stats) {
           if (starsEl) starsEl.textContent = stats.stars;
           if (commitsEl) commitsEl.textContent = stats.commits;
-          var label = document.querySelector('#info-commits .info-k');
+          var label = commitsRow && commitsRow.querySelector('.info-k');
           if (label) label.textContent = 'commits (last ~90 days)';
           if (!langBadges || !stats.topLanguages || !stats.topLanguages.length) throw new Error('no languages');
           langBadges.innerHTML = '';
@@ -529,15 +387,14 @@ button.og-card:hover{background:var(--layer-hover)}
             var color = LANG_COLORS[l.name] || 'var(--border-strong)';
             var badge = document.createElement('span');
             badge.className = 'lang-badge';
-            badge.innerHTML = '<span class="lang-badge-dot" style="background:' + color + '"></span>' +
-              escHtml(l.name) + ' <span class="lang-badge-pct">' + l.pct + '%</span>';
+            badge.innerHTML = '<span class="lang-badge-dot" style="background:' + escHtml(color) + '"></span>' +
+              escHtml(l.name) + ' <span class="lang-badge-pct">' + escHtml(l.pct) + '%</span>';
             langBadges.appendChild(badge);
           });
         })
-        .catch(function() {
-          var starsRow = document.getElementById('info-stars');
+        .catch(function(err) {
+          console.error('github-stats.json failed to load:', err);
           if (starsRow) starsRow.hidden = true;
-          var commitsRow = document.getElementById('info-commits');
           if (commitsRow) commitsRow.hidden = true;
           if (langBadges) langBadges.innerHTML = '<span class="og-badge">couldnt load languages</span>';
         });
