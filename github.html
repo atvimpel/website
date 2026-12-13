@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>github · vimpelsite</title>
+  <title>atvi</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="github projects" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23E6007E'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2268%22%20font-size%3D%2258%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22bold%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <style>
@@ -75,7 +75,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
   <div class="shell">
     <!-- ─── Icon Rail ─── -->
     <aside class="icon-rail">
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='index.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
+      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='about.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
       <button type="button" class="nav-item active og-tooltip og-tooltip-left"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
       <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='gallery.html'"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
       <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
@@ -102,7 +102,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
       return d.innerHTML;
     }
 
-    // ─── GitHub repos: local JSON first (Actions), live API as fallback ───
+    // ─── GitHub repos + per-repo language percentages (same counter as index) ───
     (function loadGithubRepos() {
       var GH_USER = 'atvimpel';
       var host = document.getElementById('gh-repos');
@@ -114,7 +114,6 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
         PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
       };
       function langBadgesHtml(langs) {
-        if (!langs || !Object.keys(langs).length) return '';
         var grand = Object.values(langs).reduce(function(a, b) { return a + b; }, 0);
         if (!grand) return '';
         return Object.keys(langs)
@@ -128,49 +127,45 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
               escHtml(l.name) + ' <span class="lang-badge-pct">' + pct + '%</span></span>';
           }).join('');
       }
-      function render(items) {
-        host.innerHTML = '';
-        if (!items.length) { host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>'; return; }
-        items.forEach(function(item) {
-          var repo = item.repo;
-          var card = document.createElement('article');
-          card.className = 'project-card';
-          var updated = new Date(repo.pushed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-          card.innerHTML =
-            '<div class="project-body">' +
-              '<div class="project-meta"><h3>' + escHtml(repo.name) + '</h3></div>' +
-              '<p class="project-desc">' + escHtml(repo.description || 'no description yet') + '</p>' +
-              '<div class="lang-badges">' + (langBadgesHtml(item.langs) || (repo.language ? '<span class="lang-badge">' + escHtml(repo.language) + '</span>' : '')) + '</div>' +
-              '<div class="discord-card-facts">' +
-                '<span><i class="fa-solid fa-star"></i> ' + repo.stargazers_count + '</span>' +
-                '<span>updated ' + updated + '</span>' +
-              '</div>' +
-              '<div class="project-links"><a class="link-out" href="' + repo.html_url + '" target="_blank"><i class="fa-brands fa-github"></i> repo</a></div>' +
-            '</div>';
-          host.appendChild(card);
-        });
-      }
-      function fromLocal(data) {
-        var repos = Array.isArray(data) ? data : (data.repos || []);
-        if (!repos.length) throw new Error('empty local json');
-        return repos.filter(function(r) { return !r.fork; }).map(function(repo) { return { repo: repo, langs: repo.languages || {} }; });
-      }
-      function fromLive() {
-        return fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=updated&per_page=12')
-          .then(function(r) { if (!r.ok) throw new Error('live api failed'); return r.json(); })
-          .then(function(repos) {
-            return Promise.all(repos.filter(function(r) { return !r.fork; }).map(function(repo) {
-              return fetch(repo.languages_url).then(function(res) { return res.ok ? res.json() : {}; }).catch(function() { return {}; })
-                .then(function(langs) { return { repo: repo, langs: langs }; });
-            }));
+      fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=updated&per_page=12')
+        .then(function(r) { if (!r.ok) throw new Error('bad response'); return r.json(); })
+        .then(function(repos) {
+          var nonForks = repos.filter(function(repo) { return !repo.fork; });
+          return Promise.all(nonForks.map(function(repo) {
+            return fetch(repo.languages_url)
+              .then(function(res) { return res.ok ? res.json() : {}; })
+              .catch(function() { return {}; })
+              .then(function(langs) { return { repo: repo, langs: langs }; });
+          }));
+        })
+        .then(function(items) {
+          host.innerHTML = '';
+          if (!items.length) {
+            host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>';
+            return;
+          }
+          items.forEach(function(item) {
+            var repo = item.repo;
+            var card = document.createElement('article');
+            card.className = 'project-card';
+            var updated = new Date(repo.pushed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+            card.innerHTML =
+              '<div class="project-body">' +
+                '<div class="project-meta"><h3>' + escHtml(repo.name) + '</h3></div>' +
+                '<p class="project-desc">' + escHtml(repo.description || 'no description yet') + '</p>' +
+                '<div class="lang-badges">' + langBadgesHtml(item.langs) + '</div>' +
+                '<div class="discord-card-facts">' +
+                  '<span><i class="fa-solid fa-star"></i> ' + repo.stargazers_count + '</span>' +
+                  '<span>updated ' + updated + '</span>' +
+                '</div>' +
+                '<div class="project-links"><a class="link-out" href="' + repo.html_url + '" target="_blank"><i class="fa-brands fa-github"></i> repo</a></div>' +
+              '</div>';
+            host.appendChild(card);
           });
-      }
-      fetch('github-data.json', { cache: 'no-store' })
-        .then(function(r) { if (!r.ok) throw new Error('no local json'); return r.json(); })
-        .then(fromLocal)
-        .catch(function() { return fromLive(); })
-        .then(render)
-        .catch(function() { host.innerHTML = '<div class="discord-activity-empty">couldnt load github repos right now</div>'; });
+        })
+        .catch(function() {
+          host.innerHTML = '<div class="discord-activity-empty">couldnt load github repos right now</div>';
+        });
     })();
   </script>
 </body>

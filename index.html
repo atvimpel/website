@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>vimpelsite</title>
+  <title>atvi</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="a site," />
   <meta property="og:title" content="flag site" />
   <meta property="og:description" content="do solar panels need electricity? like i get they generate it but surely they need to be plugged in to do something" />
   <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23E6007E'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2272%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2262%22%20font-weight%3D%22700%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <style>
@@ -140,7 +140,8 @@ button.og-card:hover{background:var(--layer-hover)}
   <div class="shell">
     <!-- ─── Icon Rail ─── -->
     <aside class="icon-rail">
-      <button type="button" class="nav-item active og-tooltip og-tooltip-left" data-page="about" onclick="goPage('about')"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
+      <button type="button" class="nav-item active og-tooltip og-tooltip-left"><i class="fa-solid fa-house"></i><span class="og-tooltip-content">home</span></button>
+      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='about.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
       <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='github.html'"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
       <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='gallery.html'"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
       <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
@@ -215,7 +216,7 @@ button.og-card:hover{background:var(--layer-hover)}
           <button type="button" class="og-card" onclick="window.open('https://github.com/atvimpel','_blank')"><i class="fa-brands fa-github"></i> github</button>
           <button type="button" class="og-card" onclick="window.open('https://passportdex.com/krrazi','_blank')"><i class="fa-solid fa-passport"></i> passport</button>
           <button type="button" class="og-card" onclick="window.open('https://pitwall.me','_blank')"><i class="fa-solid fa-tower-broadcast"></i> timing</button>
-          <button type="button" class="og-card" onclick="window.open('https://www.last.fm/user/silvermanch','_blank')"><i class="fa-brands fa-lastfm"></i> last.fm</button>
+          <button type="button" class="og-card" onclick="window.open('https://last.fm/user/REPLACE_ME','_blank')"><i class="fa-brands fa-lastfm"></i> last.fm</button>
         </div>
       </div>
       <!-- Projects and /now moved/removed per user request -->
@@ -502,7 +503,9 @@ button.og-card:hover{background:var(--layer-hover)}
     updateDiscord();
     setInterval(updateDiscord, 15000);
 
-    // ─── GitHub stats: local JSON first (Actions), live API as fallback ───
+    // ─── GitHub stats: pre-built by Actions into github-stats.json ───
+    // No live api.github.com calls, no token in the browser.
+    // Commits are also computed by the workflow (events + compare), not here.
     (function loadGithubStats() {
       var starsEl = document.querySelector('#info-stars .info-v');
       var commitsEl = document.querySelector('#info-commits .info-v');
@@ -513,51 +516,24 @@ button.og-card:hover{background:var(--layer-hover)}
         PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
       };
       var langBadges = document.getElementById('lang-badges');
-      function renderStats(stats) {
-        if (starsEl) starsEl.textContent = stats.stars;
-        if (commitsEl) commitsEl.textContent = stats.commits;
-        var label = document.querySelector('#info-commits .info-k');
-        if (label) label.textContent = 'commits (last ~90 days)';
-        if (!langBadges || !stats.topLanguages || !stats.topLanguages.length) throw new Error('no languages');
-        langBadges.innerHTML = '';
-        stats.topLanguages.forEach(function(l) {
-          var color = LANG_COLORS[l.name] || 'var(--border-strong)';
-          var badge = document.createElement('span');
-          badge.className = 'lang-badge';
-          badge.innerHTML = '<span class="lang-badge-dot" style="background:' + color + '"></span>' +
-            escHtml(l.name) + ' <span class="lang-badge-pct">' + l.pct + '%</span>';
-          langBadges.appendChild(badge);
-        });
-      }
-      function fromLocal(stats) {
-        if (Array.isArray(stats)) return { stars: '—', commits: '—', topLanguages: stats };
-        if (!stats.topLanguages || !stats.topLanguages.length) throw new Error('empty local stats');
-        return stats;
-      }
-      function fromLive() {
-        var GH_USER = 'atvimpel';
-        return fetch('https://api.github.com/users/' + GH_USER + '/repos?per_page=100')
-          .then(function(r) { if (!r.ok) throw new Error('live api failed'); return r.json(); })
-          .then(function(repos) {
-            var nonForks = repos.filter(function(r) { return !r.fork; });
-            var stars = nonForks.reduce(function(sum, r) { return sum + r.stargazers_count; }, 0);
-            return Promise.all(nonForks.map(function(r) {
-              return fetch(r.languages_url).then(function(res) { return res.ok ? res.json() : {}; }).catch(function() { return {}; });
-            })).then(function(perRepoLangs) {
-              var totals = {};
-              perRepoLangs.forEach(function(langs) { Object.keys(langs).forEach(function(n) { totals[n] = (totals[n] || 0) + langs[n]; }); });
-              var grand = Object.values(totals).reduce(function(a, b) { return a + b; }, 0);
-              var topLanguages = Object.keys(totals).map(function(n) { return { name: n, bytes: totals[n], pct: grand ? Math.round((totals[n] / grand) * 100) : 0 }; })
-                .sort(function(a, b) { return b.bytes - a.bytes; }).slice(0, 6);
-              return { stars: stars, commits: '—', topLanguages: topLanguages };
-            });
-          });
-      }
       fetch('github-stats.json', { cache: 'no-store' })
-        .then(function(r) { if (!r.ok) throw new Error('no local stats'); return r.json(); })
-        .then(fromLocal)
-        .catch(function() { return fromLive(); })
-        .then(renderStats)
+        .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function(stats) {
+          if (starsEl) starsEl.textContent = stats.stars;
+          if (commitsEl) commitsEl.textContent = stats.commits;
+          var label = document.querySelector('#info-commits .info-k');
+          if (label) label.textContent = 'commits (last ~90 days)';
+          if (!langBadges || !stats.topLanguages || !stats.topLanguages.length) throw new Error('no languages');
+          langBadges.innerHTML = '';
+          stats.topLanguages.forEach(function(l) {
+            var color = LANG_COLORS[l.name] || 'var(--border-strong)';
+            var badge = document.createElement('span');
+            badge.className = 'lang-badge';
+            badge.innerHTML = '<span class="lang-badge-dot" style="background:' + color + '"></span>' +
+              escHtml(l.name) + ' <span class="lang-badge-pct">' + l.pct + '%</span>';
+            langBadges.appendChild(badge);
+          });
+        })
         .catch(function() {
           var starsRow = document.getElementById('info-stars');
           if (starsRow) starsRow.hidden = true;
