@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>github · vimpelsite</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="github projects" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23E6007E'/></svg>" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
+  <style>
+/* ── IBM Carbon ── g100 (default) and white themes ── */
+:root{
+  --bg:#161616; --layer:#262626; --layer-hover:#333333; --layer-2:#393939; --border:#393939; --border-strong:#6f6f6f;
+  --text:#f4f4f4; --text-2:#c6c6c6; --link:#78a9ff; --interactive:#4589ff; --focus:#ffffff;
+  --success:#42be65; --warning:#f1c21b; --error:#fa4d56; --inverse:#f4f4f4; --inverse-text:#161616;
+}
+[data-theme="light"]{
+  --bg:#ffffff; --layer:#f4f4f4; --layer-hover:#e8e8e8; --layer-2:#e0e0e0; --border:#e0e0e0; --border-strong:#8d8d8d;
+  --text:#161616; --text-2:#525252; --link:#0f62fe; --interactive:#0f62fe; --focus:#0f62fe;
+  --success:#198038; --warning:#8e6a00; --error:#da1e28; --inverse:#393939; --inverse-text:#ffffff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:400 14px/1.43 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.16px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+ul{list-style:none} img{display:block;max-width:100%} a{color:inherit}
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px;flex:none;padding-left:16px;border-bottom:1px solid var(--border)}
+.top-bar-brand{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.shell{flex:1;display:flex;min-height:0}
+.icon-rail{width:192px;flex:none;padding-top:16px;border-right:1px solid var(--border)}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 16px;border-left:3px solid transparent;color:var(--text-2);font-weight:600;transition:background 70ms}
+.nav-item:hover{background:var(--layer-hover);color:var(--text)}
+.nav-item.active{background:var(--layer-2);border-left-color:var(--interactive);color:var(--text)}
+.nav-item i{width:16px;text-align:center}
+
+.main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth}
+.section{max-width:896px;margin:0 auto;padding:32px 32px 64px;display:flex;flex-direction:column;gap:16px}
+
+.section-header{font-size:12px;font-weight:600;color:var(--text-2);margin:0!important}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px}
+.project-card{display:flex;background:var(--layer)}
+.project-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px;min-height:144px}
+.project-meta h3{font-size:16px;font-weight:600}
+.project-desc{color:var(--text-2)}
+.project-links{margin-top:auto}
+.link-out{display:inline-flex;align-items:center;gap:8px;padding-top:8px;color:var(--link);text-decoration:none}
+.link-out:hover{text-decoration:underline}
+.discord-card-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.discord-card-facts span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:12px;background:var(--layer-2);font-size:12px}
+.discord-activity-empty{padding:12px 0;border-top:1px solid var(--border-strong);color:var(--text-2)}
+
+@media (max-width:760px){
+  .shell{flex-direction:column}
+  .icon-rail{order:2;display:flex;width:100%;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--border)}
+  .nav-item{justify-content:center;height:48px;border-left:0;border-top:3px solid transparent}
+  .nav-item.active{border-top-color:var(--interactive)}
+  .section{padding:24px 16px 32px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <!-- ─── Top Bar ─── -->
+  <div class="top-bar">
+    <span class="top-bar-brand">viiiiiiiiiiiiiimpel</span>
+  </div>
+  <div class="shell">
+    <!-- ─── Icon Rail ─── -->
+    <aside class="icon-rail">
+      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='index.html'"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
+      <button type="button" class="nav-item active og-tooltip og-tooltip-left"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
+      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='gallery.html'"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
+      <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
+    </aside>
+    <!-- ─── Main ─── -->
+    <div class="main">
+      <div class="section" id="section-github">
+        <div class="section-header">github projects</div>
+        <div class="projects-grid" id="gh-repos">
+          <div class="discord-activity-empty">loading repos...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleTheme() {
+      var body = document.body;
+      body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    }
+    function escHtml(str) {
+      if (!str) return '';
+      var d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // ─── GitHub repos ───
+    (function loadGithubRepos() {
+      var GH_USER = 'atvimpel';
+      var host = document.getElementById('gh-repos');
+      if (!host) return;
+      fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=updated&per_page=12')
+        .then(function(r) { if (!r.ok) throw new Error('bad response'); return r.json(); })
+        .then(function(repos) {
+          host.innerHTML = '';
+          var shown = 0;
+          repos.forEach(function(repo) {
+            if (repo.fork) return;
+            shown++;
+            var card = document.createElement('article');
+            card.className = 'project-card';
+            var updated = new Date(repo.pushed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+            card.innerHTML =
+              '<div class="project-body">' +
+                '<div class="project-meta"><h3>' + escHtml(repo.name) + '</h3></div>' +
+                '<p class="project-desc">' + escHtml(repo.description || 'no description yet') + '</p>' +
+                '<div class="discord-card-facts">' +
+                  (repo.language ? '<span>' + escHtml(repo.language) + '</span>' : '') +
+                  '<span><i class="fa-solid fa-star"></i> ' + repo.stargazers_count + '</span>' +
+                  '<span>updated ' + updated + '</span>' +
+                '</div>' +
+                '<div class="project-links"><a class="link-out" href="' + repo.html_url + '" target="_blank"><i class="fa-brands fa-github"></i> repo</a></div>' +
+              '</div>';
+            host.appendChild(card);
+          });
+          if (!shown) {
+            host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>';
+          }
+        })
+        .catch(function() {
+          host.innerHTML = '<div class="discord-activity-empty">couldnt load github repos right now</div>';
+        });
+    })();
+  </script>
+</body>
+</html>

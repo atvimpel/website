@@ -10,8 +10,127 @@
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23E6007E'/></svg>" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="oganesson.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
+  <style>
+/* ── IBM Carbon ── g100 (default) and white themes ── */
+:root{
+  --bg:#161616; --layer:#262626; --layer-hover:#333333; --layer-2:#393939; --border:#393939; --border-strong:#6f6f6f;
+  --text:#f4f4f4; --text-2:#c6c6c6; --link:#78a9ff; --interactive:#4589ff; --focus:#ffffff;
+  --success:#42be65; --warning:#f1c21b; --error:#fa4d56; --inverse:#f4f4f4; --inverse-text:#161616;
+}
+[data-theme="light"]{
+  --bg:#ffffff; --layer:#f4f4f4; --layer-hover:#e8e8e8; --layer-2:#e0e0e0; --border:#e0e0e0; --border-strong:#8d8d8d;
+  --text:#161616; --text-2:#525252; --link:#0f62fe; --interactive:#0f62fe; --focus:#0f62fe;
+  --success:#198038; --warning:#8e6a00; --error:#da1e28; --inverse:#393939; --inverse-text:#ffffff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:400 14px/1.43 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.16px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+ul{list-style:none} img{display:block;max-width:100%} a{color:inherit}
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+/* UI shell header */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px;flex:none;padding-left:16px;border-bottom:1px solid var(--border)}
+.top-bar-brand{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-bar-discord{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-left:1px solid var(--border);color:var(--text-2);white-space:nowrap}
+.discord-pill-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.discord-pill-text{overflow:hidden;text-overflow:ellipsis}
+.discord-online{background:var(--success)} .discord-idle{background:var(--warning)} .discord-dnd{background:var(--error)} .discord-offline{background:var(--border-strong)}
+
+/* side nav */
+.shell{flex:1;display:flex;min-height:0}
+.icon-rail{width:192px;flex:none;padding-top:16px;border-right:1px solid var(--border)}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 16px;border-left:3px solid transparent;color:var(--text-2);font-weight:600;transition:background 70ms}
+.nav-item:hover{background:var(--layer-hover);color:var(--text)}
+.nav-item.active{background:var(--layer-2);border-left-color:var(--interactive);color:var(--text)}
+.nav-item i{width:16px;text-align:center}
+
+.main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth}
+.section{max-width:896px;margin:0 auto;padding:32px 32px 64px;display:flex;flex-direction:column;gap:16px}
+.card-titlebar{display:none}
+
+.hero{display:flex;flex-direction:column;gap:12px;padding:16px 0 28px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.hero-top{display:flex;align-items:center;gap:16px}
+.hero-eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.32px;color:var(--interactive);margin-bottom:4px}
+.og-avatar-lg{width:80px;height:80px;flex:none;overflow:hidden;background:var(--layer)}
+.og-avatar-lg img{width:100%;height:100%;object-fit:cover}
+.hero h1{font-size:clamp(34px,6vw,54px);font-weight:700;line-height:1.08;letter-spacing:-.8px;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.hero-statement{font-size:clamp(20px,2.6vw,28px);font-weight:600;line-height:1.3;letter-spacing:-.2px;max-width:640px}
+.hero-statement span{font-weight:300;color:var(--text-2)}
+.hero p{color:var(--text-2);font-size:16px;margin-top:4px}
+
+/* tiles */
+.profile-split{display:grid;grid-template-columns:1fr 1fr;gap:1px}
+.og-card{background:var(--layer);transition:background 70ms}
+button.og-card:hover{background:var(--layer-hover)}
+.discord-card{display:flex;flex-direction:column;width:100%;padding:16px}
+.discord-card-cover{display:flex;justify-content:space-between;width:100%;margin-bottom:16px}
+.discord-card-cover-mark{font-weight:600}
+.discord-card-open{color:var(--link)}
+.discord-card-main,.discord-card-activity{width:100%}
+.discord-card-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.discord-card-avatar-wrap{position:relative;flex:none}
+.og-avatar-md{width:48px;height:48px;object-fit:cover;background:var(--layer-2)}
+.og-avatar-md[src=""]{visibility:hidden}
+.discord-avatar-status{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--layer);background:var(--border-strong)}
+.discord-avatar-status.discord-online{background:var(--success)} .discord-avatar-status.discord-idle{background:var(--warning)} .discord-avatar-status.discord-dnd{background:var(--error)}
+.discord-card-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.discord-card-name{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.discord-card-user{font-size:12px;color:var(--text-2)}
+.og-badge,.discord-card-facts span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:12px;background:var(--layer-2);font-size:12px}
+.og-badge-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.og-badge-success{color:var(--success)} .og-badge-warning{color:var(--warning)} .og-badge-error{color:var(--error)}
+.discord-card-facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.discord-card-activity-label,.info-title,.section-header{font-size:12px;font-weight:600;color:var(--text-2)}
+.discord-card-activity-label{margin-bottom:8px}
+.discord-card-activity{display:flex;flex-direction:column;gap:1px}
+.discord-activity-empty,.discord-activity-item,.discord-custom-status{padding:12px 0;border-top:1px solid var(--border-strong)}
+.discord-activity-item{display:flex;gap:12px;align-items:center}
+.discord-activity-art{width:48px;height:48px;flex:none;object-fit:cover}
+.discord-activity-art-placeholder{display:grid;place-items:center;background:var(--layer-2)}
+.discord-activity-meta{flex:1;min-width:0}
+.discord-activity-name{font-weight:600;overflow-wrap:anywhere}
+.discord-activity-detail,.discord-timer{font-size:12px;color:var(--text-2)}
+.discord-progress{height:4px;margin-top:8px;background:var(--layer-2)}
+.discord-progress+.discord-timer{position:relative;width:max-content;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.discord-progress span{display:block;height:100%;background:var(--interactive)}
+
+/* structured list */
+.info-card{padding:16px}
+.info-title{margin-bottom:8px}
+.info-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-top:1px solid var(--border)}
+.info-k{color:var(--text-2)}
+.info-v{font:400 12px 'IBM Plex Mono',ui-monospace,monospace;text-align:right;overflow-wrap:anywhere}
+
+.section-header{margin:16px 0 0!important}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px}
+.project-card{display:flex;background:var(--layer)}
+.project-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px;min-height:144px}
+.project-meta h3{font-size:16px;font-weight:600}
+.project-desc{color:var(--text-2)}
+.project-links{margin-top:auto}
+.link-out{display:inline-flex;align-items:center;gap:8px;padding-top:8px;color:var(--link);text-decoration:none}
+.link-out:hover{text-decoration:underline}
+
+/* ghost buttons */
+.card-row{display:flex;flex-wrap:wrap;gap:1px}
+.card-row .og-card{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:32px;flex:1;min-width:160px;height:48px;padding:0 16px;color:var(--link)}
+
+.toast{position:fixed;right:16px;top:64px;padding:12px 16px;background:var(--inverse);color:var(--inverse-text);opacity:0;pointer-events:none;transition:opacity 150ms}
+
+@media (max-width:760px){
+  .shell{flex-direction:column}
+  .icon-rail{order:2;display:flex;width:100%;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--border)}
+  .nav-item{justify-content:center;height:48px;border-left:0;border-top:3px solid transparent}
+  .nav-item.active{border-top-color:var(--interactive)}
+  .top-bar-discord{max-width:55%}
+  .section{padding:24px 16px 32px}
+  .profile-split{grid-template-columns:1fr}
+  .og-avatar-lg{width:64px;height:64px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+  </style>
 </head>
 <body>
   <!-- ─── Top Bar ─── -->
@@ -25,22 +144,26 @@
   <div class="shell">
     <!-- ─── Icon Rail ─── -->
     <aside class="icon-rail">
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" data-page="about" onclick="goPage('about')"><span class="og-tooltip-content">about</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" data-page="f1" onclick="goPage('f1')"><span class="og-tooltip-content">f1</span></button>
-      <button type="button" class="nav-item og-tooltip og-tooltip-left" data-page="music" onclick="goPage('music')"><span class="og-tooltip-content">music</span></button>
-      <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()" style="position:relative;"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
+      <button type="button" class="nav-item active og-tooltip og-tooltip-left" data-page="about" onclick="goPage('about')"><i class="fa-solid fa-user"></i><span class="og-tooltip-content">about</span></button>
+      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='github.html'"><i class="fa-brands fa-github"></i><span class="og-tooltip-content">github</span></button>
+      <button type="button" class="nav-item og-tooltip og-tooltip-left" onclick="window.location.href='gallery.html'"><i class="fa-solid fa-images"></i><span class="og-tooltip-content">gallery</span></button>
+      <button class="nav-item nav-item-theme og-tooltip og-tooltip-left" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="og-tooltip-content">theme</span></button>
     </aside>
     <!-- ─── Main ─── -->
     <div class="main" id="main-stage">
       <!-- ─── ABOUT ─── -->
       <div class="section" id="section-about">
-        <div class="hero">
-          <div class="og-avatar og-avatar-lg"><img src="assets/pfp.jpg" alt="pfp" /></div>
-          <div class="hero-text">
-            <h1 id="greeting">yawn</h1>
-            <p>c2 larper</p>
+        <header class="hero">
+          <div class="hero-top">
+            <div class="og-avatar og-avatar-lg"><img src="assets/pfp.jpg" alt="pfp" /></div>
+            <div class="hero-text">
+              <span class="hero-eyebrow" id="greeting">good evening!</span>
+              <h1>vimpel</h1>
+              <p>c2 larper</p>
+            </div>
           </div>
-        </div>
+          <p class="hero-statement">"flex up, stretch out, big bands, woah woah"</span></p>
+        </header>
         <div class="profile-split">
           <button type="button" class="og-card discord-card" id="discord-card" style="text-decoration:none;color:inherit;" onclick="window.open('https://discord.com/users/1144983905317949512','_blank')">
             <div class="discord-card-cover" aria-hidden="true"><span class="discord-card-cover-mark">discord</span><span class="discord-card-open">open profile <i class="fa-solid fa-arrow-up-right-from-square"></i></span></div>
@@ -60,22 +183,22 @@
               <div class="discord-activity-empty">not doing anything right now, that's serious</div>
             </div>
           </button>
-          <div class="og-card neofetch-wrap" style="display:block;">
-            <div class="neofetch-data">
-  <b>from</b>     vimpel<br />
-  <b>on domain</b>     atvi.ryzn.pro<br />
-  <b>from os</b>       linux 7.3.3-1-cachyos<br />
-  <b>in shell</b>    zsh 5.9.2<br />
-  <b>with wm</b>       hyprland 0.57.2<br />
-  <b>using brand system</b>  astryx<br />
-  <b>in karting...</b>  41.1 @ ts leeds
-            </div>
+          <div class="og-card info-card">
+            <div class="info-title">about</div>
+            <ul class="info-list">
+              <li><span class="info-k">from</span><span class="info-v">vimpel</span></li>
+              <li><span class="info-k">on domain</span><span class="info-v">atvi.ryzn.pro</span></li>
+              <li><span class="info-k">from os</span><span class="info-v">linux 7.3.3-1-cachyos</span></li>
+              <li><span class="info-k">in shell</span><span class="info-v">zsh 5.9.2</span></li>
+              <li><span class="info-k">with wm</span><span class="info-v">hyprland 0.57.2</span></li>
+              <li><span class="info-k">using brand system</span><span class="info-v">astryx</span></li>
+              <li><span class="info-k">in karting...</span><span class="info-v">41.1 @ ts leeds</span></li>
+            </ul>
           </div>
         </div>
         <div class="section-header" style="margin-top:12px;">projects</div>
         <div class="projects-grid">
           <article class="project-card" data-tags="design-system,tokens,css">
-            <div class="project-thumb" style="background:linear-gradient(135deg,#E6007E,#F5A623);"></div>
             <div class="project-body">
               <div class="project-meta">
                 <h3>vimpel</h3>
@@ -83,7 +206,6 @@
               <p class="project-desc">i got sick of rate limits so i just made my own harness, byok</p></div>
           </article>
           <article class="project-card" data-tags="agents,router,go">
-            <div class="project-thumb" style="background:linear-gradient(135deg,#00D4AA,#0066FF);"></div>
             <div class="project-body">
               <div class="project-meta">
                 <h3>llm apis</h3>
@@ -93,7 +215,6 @@
             </div>
           </article>
           <article class="project-card" data-tags="cli,python,package-manager">
-            <div class="project-thumb" style="background:linear-gradient(135deg,#FF6B35,#F7C331);"></div>
             <div class="project-body">
               <div class="project-meta">
                 <h3>poli</h3>
@@ -108,58 +229,9 @@
         <div class="section-header" style="margin-top:4px;">elsewhere</div>
         <div class="card-row">
           <button type="button" class="og-card" onclick="window.open('https://github.com/atvimpel','_blank')"><i class="fa-brands fa-github"></i> github</button>
-          <button type="button" class="og-card" onclick="window.open('https://last.fm/user/silvermanch','_blank')"><i class="fa-brands fa-lastfm"></i> last.fm</button>
           <button type="button" class="og-card" onclick="window.open('https://passportdex.com/krrazi','_blank')"><i class="fa-solid fa-passport"></i> passport</button>
           <button type="button" class="og-card" onclick="window.open('https://pitwall.me','_blank')"><i class="fa-solid fa-tower-broadcast"></i> timing</button>
         </div>
-      </div>
-      <!-- ─── F1 ─── -->
-      <div class="section" id="section-f1">
-        <div class="section-header">formula 1 2026</div>
-        <div class="og-card countdown-card">
-          <div class="countdown-session" id="f1-label">next race</div>
-          <div class="countdown-number" id="f1-countdown">--:--:--:--</div>
-          <div class="countdown-units">days&nbsp;&nbsp;&nbsp;&nbsp;hrs&nbsp;&nbsp;&nbsp;&nbsp;min&nbsp;&nbsp;&nbsp;&nbsp;sec</div>
-          <div class="countdown-meta" id="f1-race-name"></div>
-          <div class="countdown-circuit" id="f1-circuit-info" style="display:none;"></div>
-          <div class="og-stepper" id="f1-stepper" style="margin-top:10px;"></div>
-        </div>
-        <p style="font-size:12px;color:var(--text-3);">
-          live timing on <button type="button" class="link-out" onclick="window.open('https://pitwall.me','_blank')">pitwall.me <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-        </p>
-      </div>
-      <!-- ─── MUSIC ─── -->
-      <div class="section" id="section-music">
-        <div class="music-split">
-          <button type="button" class="music-now-playing" id="scrobbler-card" onclick="window.open(this.getAttribute('data-url')||'https://last.fm/user/silvermanch','_blank')">
-            <img id="track-art" class="music-art hidden" src="" alt="album art" />
-            <div class="music-art-fallback"><i class="fa-solid fa-record-vinyl"></i></div>
-            <div class="music-art-overlay"></div>
-            <div class="scrobble-counter" id="scrobble-counter">—</div>
-            <div class="music-info">
-              <span id="track-name" class="music-track-name"><span class="og-spinner og-spinner-sm" style="vertical-align:middle;"></span></span>
-              <span id="track-artist" class="music-track-artist"></span>
-              <span id="track-album" class="music-track-album"></span>
-            </div>
-            <span class="equaliser" id="eq">
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-            </span>
-          </button>
-          <div class="music-recent">
-            <div class="section-header">recent</div>
-            <div class="music-grid" id="recent-tracks">
-              <div class="og-skeleton-card" style="height:120px;"><span class="og-skeleton og-skeleton-lg"></span><span class="og-skeleton og-skeleton-md og-skeleton-w-75"></span></div>
-            </div>
-          </div>
-        </div>
-        <p style="font-size:12px;color:var(--text-3);">
-          scrobbling to <button type="button" class="link-out" onclick="window.open('https://last.fm/user/silvermanch','_blank')">last.fm/silvermanch <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-        </p>
       </div>
       <!-- Projects and /now moved/removed per user request -->
         </div>
@@ -175,8 +247,8 @@
       document.getElementById('greeting').textContent = 'good ' + g + '!';
     })();
     // ─── Navigation: scroll-snap deck (no chrome) ───
-    var pageOrder = ['about', 'f1', 'music'];
-    var deckMeta = { about:'about', f1:'f1', music:'music' };
+    var pageOrder = ['about'];
+    var deckMeta = { about:'about' };
     pageOrder.forEach(function(p) {
       var sec = document.getElementById('section-' + p);
       if (!sec) return;
@@ -213,7 +285,7 @@
     // ─── Theme ───
     function toggleTheme() {
       var body = document.body;
-      body.setAttribute('data-theme', body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
     }
     // ─── Toast ───
     function showToast(msg) {
@@ -225,302 +297,11 @@
     function copyColor(c) {
       navigator.clipboard.writeText(c).then(function() { showToast('copied ' + c); });
     }
-    // ─── F1 ───
-    var f1Schedule = [
-      { name: "Australian GP",          date: "2026-03-08T05:00:00Z", flag: "AU", circuit: "Albert Park Grand Prix Circuit", loc: "Melbourne", laps: 58, length: "5.278 km", dist: "306.1 km", sprint: false, circuit_wiki: "Albert_Park_Circuit", sessions: { fp1: "2026-03-06T02:30:00Z", fp2: "2026-03-06T06:00:00Z", fp3: "2026-03-07T02:30:00Z", quali: "2026-03-07T06:00:00Z", race: "2026-03-08T05:00:00Z" } },
-      { name: "Chinese GP",             date: "2026-03-15T07:00:00Z", flag: "CN", circuit: "Shanghai International Circuit", loc: "Shanghai", laps: 56, length: "5.451 km", dist: "305.3 km", sprint: true,  circuit_wiki: "Shanghai_International_Circuit", sessions: { fp1: "2026-03-13T03:30:00Z", sq: "2026-03-13T07:30:00Z", sprint: "2026-03-14T03:00:00Z", quali: "2026-03-14T07:00:00Z", race: "2026-03-15T07:00:00Z" } },
-      { name: "Japanese GP",            date: "2026-03-29T05:00:00Z", flag: "JP", circuit: "Suzuka International Racing Course", loc: "Suzuka", laps: 53, length: "5.807 km", dist: "307.8 km", sprint: false, circuit_wiki: "Suzuka_International_Racing_Course", sessions: { fp1: "2026-03-27T03:30:00Z", fp2: "2026-03-27T07:00:00Z", fp3: "2026-03-28T03:30:00Z", quali: "2026-03-28T07:00:00Z", race: "2026-03-29T05:00:00Z" } },
-      { name: "Miami GP",               date: "2026-05-03T21:00:00Z", flag: "US", circuit: "Miami International Autodrome", loc: "Miami", laps: 57, length: "5.412 km", dist: "308.5 km", sprint: true,  circuit_wiki: "Miami_International_Autodrome", sessions: { fp1: "2026-05-01T17:30:00Z", sq: "2026-05-01T21:30:00Z", sprint: "2026-05-02T18:00:00Z", quali: "2026-05-02T22:00:00Z", race: "2026-05-03T21:00:00Z" } },
-      { name: "Canadian GP",            date: "2026-05-24T19:00:00Z", flag: "CA", circuit: "Circuit Gilles Villeneuve", loc: "Montreal", laps: 70, length: "4.361 km", dist: "305.3 km", sprint: true,  circuit_wiki: "Circuit_Gilles_Villeneuve", sessions: { fp1: "2026-05-22T17:30:00Z", sq: "2026-05-22T21:30:00Z", sprint: "2026-05-23T18:00:00Z", quali: "2026-05-23T22:00:00Z", race: "2026-05-24T19:00:00Z" } },
-      { name: "Monaco GP",              date: "2026-06-07T13:00:00Z", flag: "MC", circuit: "Circuit de Monaco", loc: "Monte Carlo", laps: 78, length: "3.337 km", dist: "260.3 km", sprint: false, circuit_wiki: "Circuit_de_Monaco", sessions: { fp1: "2026-06-05T11:30:00Z", fp2: "2026-06-05T15:00:00Z", fp3: "2026-06-06T10:30:00Z", quali: "2026-06-06T14:00:00Z", race: "2026-06-07T13:00:00Z" } },
-      { name: "Spanish GP",             date: "2026-06-14T13:00:00Z", flag: "ES", circuit: "Circuit de Barcelona-Catalunya", loc: "Barcelona", laps: 66, length: "4.657 km", dist: "307.4 km", sprint: false, circuit_wiki: "Circuit_de_Barcelona-Catalunya", sessions: { fp1: "2026-06-12T11:30:00Z", fp2: "2026-06-12T15:00:00Z", fp3: "2026-06-13T10:30:00Z", quali: "2026-06-13T14:00:00Z", race: "2026-06-14T13:00:00Z" } },
-      { name: "Austrian GP",            date: "2026-06-28T13:00:00Z", flag: "AT", circuit: "Red Bull Ring", loc: "Spielberg", laps: 71, length: "4.318 km", dist: "306.6 km", sprint: false, circuit_wiki: "Red_Bull_Ring", sessions: { fp1: "2026-06-26T10:30:00Z", fp2: "2026-06-26T14:30:00Z", fp3: "2026-06-27T09:30:00Z", quali: "2026-06-27T13:00:00Z", race: "2026-06-28T13:00:00Z" } },
-      { name: "British GP",             date: "2026-07-05T14:00:00Z", flag: "GB", circuit: "Silverstone Circuit", loc: "Silverstone", laps: 52, length: "5.891 km", dist: "306.3 km", sprint: true,  circuit_wiki: "Silverstone_Circuit", sessions: { fp1: "2026-07-03T11:30:00Z", sq: "2026-07-03T15:30:00Z", sprint: "2026-07-04T11:00:00Z", quali: "2026-07-04T15:00:00Z", race: "2026-07-05T14:00:00Z" } },
-      { name: "Belgian GP",             date: "2026-07-19T13:00:00Z", flag: "BE", circuit: "Circuit de Spa-Francorchamps", loc: "Spa", laps: 44, length: "7.004 km", dist: "308.2 km", sprint: false, circuit_wiki: "Circuit_de_Spa-Francorchamps", sessions: { fp1: "2026-07-17T11:30:00Z", fp2: "2026-07-17T15:00:00Z", fp3: "2026-07-18T10:30:00Z", quali: "2026-07-18T14:00:00Z", race: "2026-07-19T13:00:00Z" } },
-      { name: "Hungarian GP",           date: "2026-07-26T13:00:00Z", flag: "HU", circuit: "Hungaroring", loc: "Budapest", laps: 70, length: "4.381 km", dist: "306.7 km", sprint: false, circuit_wiki: "Hungaroring", sessions: { fp1: "2026-07-24T11:30:00Z", fp2: "2026-07-24T15:00:00Z", fp3: "2026-07-25T10:30:00Z", quali: "2026-07-25T14:00:00Z", race: "2026-07-26T13:00:00Z" } },
-      { name: "Dutch GP",               date: "2026-08-23T13:00:00Z", flag: "NL", circuit: "Circuit Zandvoort", loc: "Zandvoort", laps: 72, length: "4.259 km", dist: "306.6 km", sprint: true,  circuit_wiki: "Circuit_Zandvoort", sessions: { fp1: "2026-08-21T10:30:00Z", sq: "2026-08-21T14:30:00Z", sprint: "2026-08-22T10:00:00Z", quali: "2026-08-22T14:00:00Z", race: "2026-08-23T13:00:00Z" } },
-      { name: "Italian GP",             date: "2026-09-06T13:00:00Z", flag: "IT", circuit: "Autodromo Nazionale di Monza", loc: "Monza", laps: 53, length: "5.793 km", dist: "307.1 km", sprint: false, circuit_wiki: "Autodromo_Nazionale_di_Monza", sessions: { fp1: "2026-09-04T11:30:00Z", fp2: "2026-09-04T15:00:00Z", fp3: "2026-09-05T10:30:00Z", quali: "2026-09-05T14:00:00Z", race: "2026-09-06T13:00:00Z" } },
-      { name: "Madrid GP",              date: "2026-09-13T13:00:00Z", flag: "ES", circuit: "Circuito San Sebastián", loc: "Madrid", laps: 55, length: "5.610 km", dist: "308.6 km", sprint: false, circuit_wiki: "Circuito_San_Sebasti%C3%A1n", sessions: { fp1: "2026-09-11T12:00:00Z", fp2: "2026-09-11T15:30:00Z", fp3: "2026-09-12T11:00:00Z", quali: "2026-09-12T14:30:00Z", race: "2026-09-13T13:00:00Z" } },
-      { name: "Azerbaijan GP",          date: "2026-09-26T11:00:00Z", flag: "AZ", circuit: "Baku City Circuit", loc: "Baku", laps: 51, length: "6.003 km", dist: "306.2 km", sprint: false, circuit_wiki: "Baku_City_Circuit", sessions: { fp1: "2026-09-25T07:00:00Z", fp2: "2026-09-25T10:30:00Z", fp3: "2026-09-26T07:00:00Z", quali: "2026-09-26T10:30:00Z", race: "2026-09-26T11:00:00Z" } },
-      { name: "Singapore GP",           date: "2026-10-11T14:00:00Z", flag: "SG", circuit: "Marina Bay Street Circuit", loc: "Singapore", laps: 62, length: "4.940 km", dist: "306.3 km", sprint: true,  circuit_wiki: "Marina_Bay_Street_Circuit", sessions: { fp1: "2026-10-09T10:30:00Z", sq: "2026-10-09T14:30:00Z", sprint: "2026-10-10T11:00:00Z", quali: "2026-10-10T15:00:00Z", race: "2026-10-11T14:00:00Z" } },
-      { name: "United States GP",       date: "2026-10-25T20:00:00Z", flag: "US", circuit: "Circuit of the Americas", loc: "Austin", laps: 56, length: "5.513 km", dist: "308.8 km", sprint: false, circuit_wiki: "Circuit_of_the_Americas", sessions: { fp1: "2026-10-23T17:30:00Z", fp2: "2026-10-23T21:00:00Z", fp3: "2026-10-24T17:30:00Z", quali: "2026-10-24T21:00:00Z", race: "2026-10-25T20:00:00Z" } },
-      { name: "Mexico City GP",         date: "2026-11-01T20:00:00Z", flag: "MX", circuit: "Autódromo Hermanos Rodríguez", loc: "Mexico City", laps: 71, length: "4.304 km", dist: "305.6 km", sprint: false, circuit_wiki: "Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez", sessions: { fp1: "2026-10-30T17:30:00Z", fp2: "2026-10-30T21:00:00Z", fp3: "2026-10-31T16:30:00Z", quali: "2026-10-31T20:00:00Z", race: "2026-11-01T20:00:00Z" } },
-      { name: "São Paulo GP",           date: "2026-11-08T18:00:00Z", flag: "BR", circuit: "Autódromo José Carlos Pace", loc: "São Paulo", laps: 71, length: "4.309 km", dist: "305.9 km", sprint: false, circuit_wiki: "Aut%C3%B3dromo_Jos%C3%A9_Carlos_Pace", sessions: { fp1: "2026-11-06T14:30:00Z", fp2: "2026-11-06T18:00:00Z", fp3: "2026-11-07T14:30:00Z", quali: "2026-11-07T18:00:00Z", race: "2026-11-08T18:00:00Z" } },
-      { name: "Las Vegas GP",           date: "2026-11-22T06:00:00Z", flag: "US", circuit: "Las Vegas Strip Circuit", loc: "Las Vegas", laps: 50, length: "6.201 km", dist: "310.1 km", sprint: false, circuit_wiki: "Las_Vegas_Strip_Circuit", sessions: { fp1: "2026-11-20T02:30:00Z", fp2: "2026-11-20T06:00:00Z", fp3: "2026-11-21T02:30:00Z", quali: "2026-11-21T06:00:00Z", race: "2026-11-22T06:00:00Z" } },
-      { name: "Qatar GP",               date: "2026-11-29T17:00:00Z", flag: "QA", circuit: "Lusail International Circuit", loc: "Lusail", laps: 57, length: "5.419 km", dist: "308.9 km", sprint: false, circuit_wiki: "Lusail_International_Circuit", sessions: { fp1: "2026-11-27T13:30:00Z", fp2: "2026-11-27T17:00:00Z", fp3: "2026-11-28T13:30:00Z", quali: "2026-11-28T17:00:00Z", race: "2026-11-29T17:00:00Z" } },
-      { name: "Abu Dhabi GP",           date: "2026-12-06T13:00:00Z", flag: "AE", circuit: "Yas Marina Circuit", loc: "Abu Dhabi", laps: 55, length: "5.281 km", dist: "290.5 km", sprint: false, circuit_wiki: "Yas_Marina_Circuit", sessions: { fp1: "2026-12-04T09:30:00Z", fp2: "2026-12-04T13:00:00Z", fp3: "2026-12-05T09:30:00Z", quali: "2026-12-05T13:00:00Z", race: "2026-12-06T13:00:00Z" } }
-    ];
-    function renderStepper(race, currentKey, nextKey) {
-      var el = byId('f1-stepper');
-      if (!el) return;
-      if (!race) { el.innerHTML = ''; return; }
-      var order = ['fp1','sq','fp2','fp3','sprint','quali','race'];
-      var sLabel = {fp1:'FP1', sq:'SQ', fp2:'FP2', fp3:'FP3', sprint:'SPR', quali:'QUALI', race:'RACE'};
-      var keys = [];
-      for (var i = 0; i < order.length; i++) { if (race.sessions[order[i]]) keys.push(order[i]); }
-      if (!keys.length) { el.innerHTML = ''; return; }
-      var activeKey = currentKey || nextKey;
-      var activeIdx = activeKey ? keys.indexOf(activeKey) : -1;
-      var html = '';
-      for (var j = 0; j < keys.length; j++) {
-        var k = keys[j];
-        var cls = 'og-step';
-        var marker = '';
-        if (activeIdx >= 0 && j < activeIdx) {
-          cls += ' og-step-complete';
-          marker = '<i class="fa-solid fa-check" style="font-size:11px;"></i>';
-        } else if (j === activeIdx) {
-          cls += ' og-step-active';
-          marker = '<i class="fa-solid fa-bolt" style="font-size:11px;"></i>';
-        } else {
-          marker = String(j + 1);
-        }
-        html += '<div class="' + cls + '">'
-          + '<div class="og-step-marker">' + marker + '</div>'
-          + '<div class="og-step-label">' + sLabel[k] + '</div>'
-          + '<div class="og-step-connector"></div>'
-          + '</div>';
-      }
-      el.innerHTML = html;
-    }
-    function updateF1() {
-      var now = Date.now();
-      var nextRace = null;
-      var nextRaceIdx = -1;
-      nextSessKey = null;
-      nextSessTime = null;
-      for (var i = 0; i < f1Schedule.length; i++) {
-        var raceTime = new Date(f1Schedule[i].date).getTime();
-        if (now < raceTime + 7200000) { nextRaceIdx = i; nextRace = f1Schedule[i]; break; }
-      }
-      var label = document.getElementById('f1-label');
-      var timer = document.getElementById('f1-countdown');
-      var unitsRow = document.querySelector('.countdown-units');
-      var nameEl = document.getElementById('f1-race-name');
-      var pad2 = function(n) { return String(n).padStart(2, '0'); };
-      var setCountdownDigits = function(d, h, m, s) {
-        unitsRow.style.display = 'block';
-        timer.innerHTML = pad2(d) + '<span class="countdown-colon">:</span>' + pad2(h) +
-          '<span class="countdown-colon">:</span>' + pad2(m) + '<span class="countdown-colon">:</span>' + pad2(s);
-      };
-      var setCountdownText = function(html) {
-        unitsRow.style.display = 'none';
-        timer.innerHTML = html;
-      };
-      if (!nextRace) {
-        label.innerHTML = 'season over';
-        setCountdownText('---');
-        nameEl.textContent = 'see you in 2027';
-        return;
-      }
-      // Find current & next sessions
-      var order = ['fp1','sq','fp2','fp3','sprint','quali','race'];
-      var raceStart = new Date(nextRace.date).getTime();
-      var sessLabels = {fp1:'FP1', sq:'Sprint Q', fp2:'FP2', fp3:'FP3', sprint:'Sprint', quali:'Quali', race:'Race'};
-      nextSessKey = null;
-      nextSessTime = null;
-      var currentSessKey = null;
-      var currentSessTime = null;
-      // Find current session (most recent started) & next upcoming
-      for (var x = 0; x < order.length; x++) {
-        var k = order[x];
-        if (nextRace.sessions[k]) {
-          var st = new Date(nextRace.sessions[k]).getTime();
-          if (st > now && !nextSessTime) { nextSessKey = k; nextSessTime = st; }
-          if (st <= now) { currentSessKey = k; currentSessTime = st; }
-        }
-      }
-      _currentSessKey = currentSessKey;
-      renderStepper(nextRace, currentSessKey, nextSessKey);
-      var targetTime = nextSessTime || raceStart;
-      var diff = targetTime - now;
-      // Is a session in-progress? use gap to next session when available
-      var inSession = !!currentSessTime;
-      var sessionActive = false;
-      if (inSession) {
-        var sessElapsed_ms = now - currentSessTime;
-        var gapToNext = nextSessTime ? (nextSessTime - currentSessTime) : 10800000;
-        var maxActive = Math.min(gapToNext + 1800000, (currentSessKey === 'race') ? 10800000 : 7200000);
-        sessionActive = sessElapsed_ms < maxActive;
-      }
-      if (sessionActive) {
-        // ── Session in progress ──
-        var elapsed = Math.floor((now - currentSessTime) / 1000);
-        var em = Math.floor(elapsed / 60);
-        var es = elapsed % 60;
-        var sessName = sessLabels[currentSessKey];
-        label.innerHTML = '<span class="live-pulse"></span>' + sessName;
-        setCountdownText(em + 'm ' + es + 's <span style="font-size:18px;font-weight:400;color:var(--text-3);">elapsed</span>');
-      } else if (diff > 0) {
-        // ── Countdown to next session ──
-        var d = Math.floor(diff / 86400000);
-        var h = Math.floor((diff % 86400000) / 3600000);
-        var m = Math.floor((diff % 3600000) / 60000);
-        var s = Math.floor((diff % 60000) / 1000);
-        if (nextSessTime && diff < 3600000) {
-          label.innerHTML = '<span class="live-pulse"></span>' + sessLabels[nextSessKey];
-        } else {
-          label.textContent = nextSessKey ? sessLabels[nextSessKey] : 'next race';
-        }
-        setCountdownDigits(d, h, m, s);
-        byId('f1-circuit-info').style.display = 'none';
-      } else if (diff > -7200000) {
-        // ── In the 2h cooldown after last session ──
-        byId('f1-circuit-info').style.display = 'none';
-        if (currentSessKey) {
-          label.innerHTML = '<span class="live-pulse"></span>' + sessLabels[currentSessKey];
-          setCountdownText('done <span style="font-size:18px;font-weight:400;color:var(--text-3);">' + sessLabels[currentSessKey] + ' over</span>');
-        } else {
-          label.textContent = 'race weekend';
-          setCountdownText('done');
-        }
-      } else {
-        setCountdownText('past');
-        label.textContent = 'next race';
-      }
-      var rd = new Date(nextRace.date);
-      var opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' };
-      nameEl.textContent = nextRace.flag + ' ' + nextRace.name + ' \u00b7 ' + rd.toLocaleDateString('en-GB', opts);
-    }
     function byId(id) { return document.getElementById(id); }
     function tv(id, val) { var el = byId(id); if (el) el.textContent = val || '—'; }
     // ─── Init ───
     // ─── Lumina tabs ───
-    setInterval(updateF1, 1000);
-    updateF1();
     _calendarAnimated = true;
-    // ─── Scrobbler ───
-    var scrobblerFailed = false;
-    var recentCache = [];
-    // last.fm returns a known generic grey placeholder hash when it has no
-    // real art for a track — treat that (and empty urls) as "no art" instead
-    // of rendering a tiny, wrong-looking thumbnail.
-    var LASTFM_PLACEHOLDER_HASHES = ['2a96cbd8b46e442fc41c2b86b821562f', 'c6f59c1e5e7240a4c0d427abd71f3dbb'];
-    function setTrackArt(url) {
-      var img = document.getElementById('track-art');
-      var card = document.getElementById('scrobbler-card');
-      var isPlaceholder = !url || LASTFM_PLACEHOLDER_HASHES.some(function(h) { return url.indexOf(h) > -1; });
-      if (isPlaceholder) {
-        img.classList.add('hidden');
-        img.removeAttribute('src');
-        card.classList.add('no-art');
-        return;
-      }
-      img.onload = function() {
-        img.classList.remove('hidden');
-        card.classList.remove('no-art');
-      };
-      img.onerror = function() {
-        img.classList.add('hidden');
-        card.classList.add('no-art');
-      };
-      img.src = url;
-    }
-    function updateScrobbler() {
-      var xhr = new XMLHttpRequest();
-      var apiKey = '4f08815f48f04e98c8ec8f294b21d080';
-      xhr.open('GET', 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=silvermanch&api_key=' + apiKey + '&format=json&limit=10');
-      xhr.onload = function() {
-        if (xhr.status !== 200) { handleScrobbleError(); return; }
-        try {
-          var data = JSON.parse(xhr.responseText);
-          var tracks = data.recenttracks.track;
-          if (!tracks || tracks.length === 0) { handleScrobbleError(); return; }
-          var nowPlaying = tracks[0];
-          var isNowPlaying = nowPlaying['@attr'] && nowPlaying['@attr'].nowplaying === 'true';
-          var eq = document.getElementById('eq');
-          var bars = eq.querySelectorAll('.eq-bar');
-          var scrobbleUrl = 'https://www.last.fm/music/' + encodeURIComponent(nowPlaying.artist['#text'] || '') + '/_/' + encodeURIComponent(nowPlaying.name || '');
-          var art = null;
-          for (var j = 0; j < nowPlaying.image.length; j++) {
-            if (nowPlaying.image[j].size === 'extralarge') { art = nowPlaying.image[j]; break; }
-          }
-          if (isNowPlaying) {
-            document.getElementById('track-name').textContent = nowPlaying.name || 'unknown';
-            document.getElementById('track-artist').textContent = nowPlaying.artist['#text'] || 'unknown';
-            document.getElementById('track-album').textContent = nowPlaying.album['#text'] || 'single';
-            document.getElementById('scrobbler-card').setAttribute('data-url', scrobbleUrl);
-            setTrackArt(art && art['#text']);
-            recentCache = tracks.slice(1, 6);
-            bars.forEach(function(b) { b.classList.remove('paused'); });
-          } else {
-            document.getElementById('track-name').textContent = nowPlaying.name || 'unknown';
-            document.getElementById('track-artist').textContent = nowPlaying.artist['#text'] || 'unknown';
-            document.getElementById('track-album').textContent = nowPlaying.album['#text'] || 'single';
-            document.getElementById('scrobbler-card').setAttribute('data-url', scrobbleUrl);
-            setTrackArt(art && art['#text']);
-            recentCache = tracks.slice(0, 5);
-            bars.forEach(function(b) { b.classList.add('paused'); });
-          }
-          renderRecent();
-          scrobblerFailed = false;
-        } catch (e) { handleScrobbleError(); }
-      };
-      xhr.onerror = handleScrobbleError;
-      xhr.send();
-    }
-    function renderRecent() {
-      var el = document.getElementById('recent-tracks');
-      if (!recentCache.length) {
-        el.innerHTML = '<div class="music-tile-empty">no recent tracks</div>';
-        return;
-      }
-      var html = '';
-      for (var i = 0; i < recentCache.length; i++) {
-        var t = recentCache[i];
-        var name = t.name || 'unknown';
-        var artist = t.artist['#text'] || 'unknown';
-        var thumb = '';
-        for (var j = 0; j < t.image.length; j++) {
-          if (t.image[j].size === 'extralarge') { thumb = t.image[j]['#text']; break; }
-        }
-        if (!thumb) {
-          for (var j = 0; j < t.image.length; j++) {
-            if (t.image[j].size === 'large') { thumb = t.image[j]['#text']; break; }
-          }
-        }
-        var trackUrl = 'https://www.last.fm/music/' + encodeURIComponent(artist) + '/_/' + encodeURIComponent(name);
-        if (thumb) {
-          html += '<button type="button" class="music-tile" onclick="window.open(\'' + trackUrl + '\',\'_blank\')">';
-          html += '<img src="' + thumb + '" alt="" loading="lazy" />';
-          html += '<div class="music-tile-info"><span class="music-tile-name">' + name + '</span><span class="music-tile-artist">' + artist + '</span></div>';
-          html += '</button>';
-        } else {
-          html += '<button type="button" class="music-tile" onclick="window.open(\'' + trackUrl + '\',\'_blank\')">';
-          html += '<div class="music-tile-placeholder"><span>' + name + '</span></div>';
-          html += '<div class="music-tile-info"><span class="music-tile-name">' + name + '</span><span class="music-tile-artist">' + artist + '</span></div>';
-          html += '</button>';
-        }
-      }
-      el.innerHTML = html;
-    }
-    function handleScrobbleError() {
-      if (scrobblerFailed) return;
-      scrobblerFailed = true;
-      document.getElementById('track-name').textContent = 'scrobbler offline';
-      document.getElementById('track-artist').textContent = 'will retry...';
-      var bars = document.querySelectorAll('.eq-bar');
-      bars.forEach(function(b) { b.classList.add('paused'); });
-    }
-    function fetchTotalScrobbles() {
-      var xhr = new XMLHttpRequest();
-      var apiKey = '4f08815f48f04e98c8ec8f294b21d080';
-      xhr.open('GET', 'https://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=silvermanch&api_key=' + apiKey + '&format=json');
-      xhr.onload = function() {
-        if (xhr.status !== 200) return;
-        try {
-          var data = JSON.parse(xhr.responseText);
-          var total = parseInt(data.user.playcount) || 0;
-          var el = document.getElementById('scrobble-counter');
-          if (el) el.textContent = total.toLocaleString() + ' scrobbles';
-        } catch(e) {}
-      };
-      xhr.send();
-    }
-    setInterval(updateScrobbler, 30000);
-    updateScrobbler();
-    fetchTotalScrobbles();
-    setInterval(fetchTotalScrobbles, 300000);
     // ─── Discord Presence (Lanyard) ───
     var DISCORD_ID = '1144983905317949512';
     var STATUS_MAP = {
@@ -535,17 +316,20 @@
       return 'https://cdn.discordapp.com/avatars/' + id + '/' + hash + '.' + ext + '?size=' + (size || 128);
     }
     function activityAssetUrl(activity) {
-      if (!activity || !activity.assets || !activity.assets.large_image) return '';
-      var image = activity.assets.large_image;
-      if (image.indexOf('spotify:') === 0) return 'https://i.scdn.co/image/' + image.replace('spotify:', '');
+      var assets = (activity && activity.assets) || {};
+      var image = assets.large_image || assets.small_image;
+      if (!image) return '';
+      if (image.indexOf('mp:') === 0) return 'https://media.discordapp.net/' + image.slice(3);
+      if (/^https?:/.test(image)) return image;
+      if (image.indexOf('spotify:') === 0) return 'https://i.scdn.co/image/' + image.slice(8);
       if (!activity.application_id) return '';
-      return 'https://cdn.discordapp.com/app-assets/' + activity.application_id + '/' + image + '.webp?size=128';
+      return 'https://cdn.discordapp.com/app-assets/' + activity.application_id + '/' + image + '.png?size=128';
     }
-    function setImageFallback(img, fallback) {
+    function setImageFallback(img, icon) {
       img.addEventListener('error', function() {
         var holder = document.createElement('div');
         holder.className = 'discord-activity-art discord-activity-art-placeholder';
-        holder.innerHTML = '<i class="fa-solid fa-gamepad"></i>';
+        holder.innerHTML = '<i class="fa-solid ' + (icon || 'fa-gamepad') + '"></i>';
         img.replaceWith(holder);
       }, { once: true });
     }
@@ -621,6 +405,7 @@
             var activityEl = document.getElementById('dc-activity');
             if (activityEl) {
               activityEl.innerHTML = '';
+              discordTimers = [];
               // spotify first (most interesting)
               if (d.spotify && d.listening_to_spotify) {
                 var spotDiv = document.createElement('div');
@@ -630,13 +415,15 @@
                  spotImg.className = 'discord-activity-art';
                  spotImg.src = d.spotify.album_art_url || '';
                  spotImg.alt = '';
-                 setImageFallback(spotImg);
+                 setImageFallback(spotImg, 'fa-music');
                 spotDiv.appendChild(spotImg);
                 var spotMeta = document.createElement('div');
                 spotMeta.className = 'discord-activity-meta';
                 spotMeta.innerHTML = '<div class="discord-activity-name"><i class="fa-brands fa-spotify"></i> ' + escHtml(d.spotify.song) + '</div>'
-                  + '<div class="discord-activity-detail">' + escHtml(d.spotify.artist) + ' · ' + escHtml(d.spotify.album) + '</div>';
+                  + '<div class="discord-activity-detail">' + escHtml(d.spotify.artist) + '</div>'
+                  + '<div class="discord-activity-detail">' + escHtml(d.spotify.album) + '</div>';
                 spotDiv.appendChild(spotMeta);
+                attachTimer(spotMeta, d.spotify.timestamps);
                 activityEl.appendChild(spotDiv);
               }
               // other activities (skip custom status, skip spotify since it's handled)
@@ -650,19 +437,23 @@
                   actDiv.className = 'discord-activity-item';
                   var actImg = '';
                    var imgUrl = activityAssetUrl(act);
+                   var icon = act.type === 2 ? 'fa-music' : 'fa-gamepad';
                    if (imgUrl) {
                      actImg = '<img class="discord-activity-art" src="' + imgUrl + '" alt="" />';
                   } else {
-                    actImg = '<div class="discord-activity-art discord-activity-art-placeholder"><i class="fa-solid fa-gamepad"></i></div>';
+                    actImg = '<div class="discord-activity-art discord-activity-art-placeholder"><i class="fa-solid ' + icon + '"></i></div>';
                   }
                   var actDetails = '';
                   if (act.details) actDetails += '<div class="discord-activity-name">' + escHtml(act.details) + '</div>';
                   if (act.state) actDetails += '<div class="discord-activity-detail">' + escHtml(act.state) + '</div>';
+                  var album = act.type === 2 && act.assets && act.assets.large_text;
+                  if (album) actDetails += '<div class="discord-activity-detail">' + escHtml(album) + '</div>';
                   if (!actDetails) actDetails = '<div class="discord-activity-name">' + escHtml(act.name || 'unknown activity') + '</div>';
                    actDiv.innerHTML = actImg + '<div class="discord-activity-meta">' + actDetails + '</div>';
                    var renderedImg = actDiv.querySelector('img');
-                   if (renderedImg) setImageFallback(renderedImg);
+                   if (renderedImg) setImageFallback(renderedImg, icon);
                   activityEl.appendChild(actDiv);
+                  attachTimer(actDiv.querySelector('.discord-activity-meta'), act.timestamps);
                 }
               }
               if (!activityEl.children.length) {
@@ -688,6 +479,40 @@
           pill.querySelector('.discord-pill-text').textContent = 'offline';
         });
     }
+    // ─── Lanyard timestamps: elapsed / remaining + progress ───
+    var discordTimers = [];
+    function attachTimer(host, ts) {
+      if (!host || !ts || !ts.start) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'discord-timer-wrap';
+      wrap.innerHTML = (ts.end ? '<div class="discord-progress"><span></span></div>' : '') + '<div class="discord-timer"></div>';
+      host.appendChild(wrap);
+      discordTimers.push({ el: wrap.querySelector('.discord-timer'), bar: wrap.querySelector('.discord-progress span'), start: ts.start, end: ts.end || 0 });
+      tickDiscordTimers();
+    }
+    function fmtDuration(ms) {
+      var sec = Math.max(0, Math.floor(ms / 1000));
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+      var pad = function(n) { return String(n).padStart(2, '0'); };
+      return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x);
+    }
+    function tickDiscordTimers() {
+      var now = Date.now();
+      discordTimers.forEach(function(t) {
+        if (t.end) {
+          var left = t.end - now;
+          var pct = Math.min(100, Math.max(0, ((now - t.start) / (t.end - t.start)) * 100));
+          t.el.textContent = left > 0 ? fmtDuration(left) + ' left' : 'ended';
+          if (t.bar) t.bar.style.width = pct + '%';
+          // label sits under the bar's leading edge and stays inside both ends
+          t.el.style.left = pct + '%';
+          t.el.style.transform = 'translateX(-' + pct + '%)';
+        } else {
+          t.el.textContent = fmtDuration(now - t.start) + ' elapsed';
+        }
+      });
+    }
+    setInterval(tickDiscordTimers, 1000);
     function escHtml(str) {
       if (!str) return '';
       var d = document.createElement('div');
