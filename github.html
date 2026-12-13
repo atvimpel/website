@@ -51,6 +51,10 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 .link-out:hover{text-decoration:underline}
 .discord-card-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 .discord-card-facts span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:12px;background:var(--layer-2);font-size:12px}
+.lang-badges{display:flex;flex-wrap:wrap;gap:8px}
+.lang-badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--layer-2);font-size:12px;font-weight:600}
+.lang-badge-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.lang-badge-pct{color:var(--text-2);font-weight:400}
 .discord-activity-empty{padding:12px 0;border-top:1px solid var(--border-strong);color:var(--text-2)}
 
 @media (max-width:760px){
@@ -98,19 +102,44 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
       return d.innerHTML;
     }
 
-    // ─── GitHub repos ───
+    // ─── GitHub repos: pre-built by Actions into github-data.json (no live API calls, no token in browser) ───
     (function loadGithubRepos() {
-      var GH_USER = 'atvimpel';
       var host = document.getElementById('gh-repos');
       if (!host) return;
-      fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=updated&per_page=12')
+      var LANG_COLORS = {
+        JavaScript:'#f1e05a', TypeScript:'#3178c6', Python:'#3572A5', Go:'#00ADD8',
+        Rust:'#dea584', HTML:'#e34c26', CSS:'#563d7c', Shell:'#89e051', Lua:'#000080',
+        C:'#555555', 'C++':'#f34b7d', 'C#':'#178600', Java:'#b07219', Ruby:'#701516',
+        PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
+      };
+      function langBadgesHtml(langs) {
+        var grand = Object.values(langs).reduce(function(a, b) { return a + b; }, 0);
+        if (!grand) return '';
+        return Object.keys(langs)
+          .map(function(name) { return { name: name, bytes: langs[name] }; })
+          .sort(function(a, b) { return b.bytes - a.bytes; })
+          .slice(0, 3)
+          .map(function(l) {
+            var pct = Math.round((l.bytes / grand) * 100);
+            var color = LANG_COLORS[l.name] || 'var(--border-strong)';
+            return '<span class="lang-badge"><span class="lang-badge-dot" style="background:' + color + '"></span>' +
+              escHtml(l.name) + ' <span class="lang-badge-pct">' + pct + '%</span></span>';
+          }).join('');
+      }
+      fetch('github-data.json', { cache: 'no-store' })
         .then(function(r) { if (!r.ok) throw new Error('bad response'); return r.json(); })
-        .then(function(repos) {
+        .then(function(data) {
+          var items = (data.repos || []).map(function(repo) { return { repo: repo, langs: repo.languages || {} }; });
+          return items;
+        })
+        .then(function(items) {
           host.innerHTML = '';
-          var shown = 0;
-          repos.forEach(function(repo) {
-            if (repo.fork) return;
-            shown++;
+          if (!items.length) {
+            host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>';
+            return;
+          }
+          items.forEach(function(item) {
+            var repo = item.repo;
             var card = document.createElement('article');
             card.className = 'project-card';
             var updated = new Date(repo.pushed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -118,8 +147,8 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
               '<div class="project-body">' +
                 '<div class="project-meta"><h3>' + escHtml(repo.name) + '</h3></div>' +
                 '<p class="project-desc">' + escHtml(repo.description || 'no description yet') + '</p>' +
+                '<div class="lang-badges">' + langBadgesHtml(item.langs) + '</div>' +
                 '<div class="discord-card-facts">' +
-                  (repo.language ? '<span>' + escHtml(repo.language) + '</span>' : '') +
                   '<span><i class="fa-solid fa-star"></i> ' + repo.stargazers_count + '</span>' +
                   '<span>updated ' + updated + '</span>' +
                 '</div>' +
@@ -127,9 +156,6 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
               '</div>';
             host.appendChild(card);
           });
-          if (!shown) {
-            host.innerHTML = '<div class="discord-activity-empty">no public repos found</div>';
-          }
         })
         .catch(function() {
           host.innerHTML = '<div class="discord-activity-empty">couldnt load github repos right now</div>';
