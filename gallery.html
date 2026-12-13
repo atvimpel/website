@@ -10,57 +10,91 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-/* ── gallery-only rules (masonry layout; shared base lives in styles.css) ── */
+/* ── gallery-only rules (pinterest-style masonry; shared base lives in styles.css) ── */
+
+/* let the gallery section breathe past the normal content column on big screens,
+   so the extra columns below actually have room to appear */
+#section-gallery{
+  max-width:none;
+}
+@media (min-width:1100px){
+  #section-gallery{ max-width:94vw; }
+}
+@media (min-width:1600px){
+  #section-gallery{ max-width:1800px; }
+}
+
 #gallery-grid.gallery-grid{
   display:block;
   column-count:2;
-  column-gap:12px;
+  column-gap:8px;
 }
-@media (min-width:600px){ #gallery-grid.gallery-grid{ column-count:3; } }
-@media (min-width:960px){ #gallery-grid.gallery-grid{ column-count:4; } }
-@media (min-width:1280px){ #gallery-grid.gallery-grid{ column-count:5; } }
+@media (min-width:600px) { #gallery-grid.gallery-grid{ column-count:3; } }
+@media (min-width:900px) { #gallery-grid.gallery-grid{ column-count:4; } }
+@media (min-width:1200px){ #gallery-grid.gallery-grid{ column-count:5; } }
+@media (min-width:1500px){ #gallery-grid.gallery-grid{ column-count:6; } }
+@media (min-width:1900px){ #gallery-grid.gallery-grid{ column-count:7; } }
 
 #gallery-grid .gallery-item{
   display:block;
   width:100%;
   break-inside:avoid;
   -webkit-column-break-inside:avoid;
-  margin:0 0 12px;
+  margin:0 0 8px;
   padding:0;
   position:relative;
   border:none;
   background:var(--layer-2);
-  border-radius:12px;
+  border-radius:16px;
   overflow:hidden;
   cursor:zoom-in;
-  transition:transform 160ms ease, box-shadow 160ms ease;
+  transition:transform 180ms ease, box-shadow 180ms ease;
 }
 #gallery-grid .gallery-item:hover{
-  transform:translateY(-2px);
-  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  transform:translateY(-4px);
+  box-shadow:0 14px 30px rgba(0,0,0,0.4);
 }
 #gallery-grid .gallery-item img{
   display:block;
   width:100%;
   height:auto;
-  border-radius:12px;
-  transition:transform 220ms ease;
+  border-radius:16px;
+  transition:transform 260ms ease;
 }
 #gallery-grid .gallery-item:hover img{
-  transform:scale(1.03);
+  transform:scale(1.04);
 }
+
+/* pinterest-style darkening scrim on hover, independent of the caption gradient,
+   so every pin visibly "lifts" even when it has no caption text */
+#gallery-grid .gallery-item::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0);
+  transition:background 180ms ease;
+  pointer-events:none;
+  z-index:1;
+}
+#gallery-grid .gallery-item:hover::before,
+#gallery-grid .gallery-item:focus-visible::before{
+  background:rgba(0,0,0,0.14);
+}
+
 #gallery-grid .gallery-item-cap{
   position:absolute;
   left:0; right:0; bottom:0;
-  padding:20px 12px 10px;
-  background:linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0));
+  padding:22px 14px 12px;
+  background:linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0));
   color:#fff;
   font-size:12px;
+  font-weight:600;
   text-align:left;
   opacity:0;
   transform:translateY(4px);
-  transition:opacity 160ms ease, transform 160ms ease;
+  transition:opacity 180ms ease, transform 180ms ease;
   pointer-events:none;
+  z-index:2;
 }
 #gallery-grid .gallery-item:hover .gallery-item-cap,
 #gallery-grid .gallery-item:focus-visible .gallery-item-cap{
