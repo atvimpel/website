@@ -63,6 +63,13 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 .lang-badge-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .lang-badge-pct{color:var(--text-2);font-weight:400}
 
+/* info card: label/value list (shared with index) */
+.info-card{padding:16px;background:var(--layer)}
+.info-title{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:8px}
+.info-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-top:1px solid var(--border)}
+.info-k{color:var(--text-2)}
+.info-v{font:400 12px 'IBM Plex Mono',ui-monospace,monospace;text-align:right;overflow-wrap:anywhere}
+
 /* carbon data tables */
 .cds-table-wrap{overflow-x:auto;background:var(--layer);padding:16px}
 .cds-table{width:100%;border-collapse:collapse;font-size:14px}
@@ -87,6 +94,9 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 .lightbox-cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-size:13px}
 
 /* mobile: bottom nav, no tooltips (aria-label covers them) */
+/* desktop sidebar: always show the label next to each icon */
+.nav-item .og-tooltip-content{display:inline;position:static;transform:none;background:none;color:inherit;padding:0;font-size:inherit;font-weight:inherit;white-space:nowrap;pointer-events:auto}
+
 @media (max-width:760px){
   .shell{flex-direction:column}
   /* bottom bar: five equal columns, each with icon + label; stays put while .main scrolls */
