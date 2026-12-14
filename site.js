@@ -1,4 +1,3 @@
-// Shared across all pages. Loaded synchronously in <head> so the saved theme applies before first paint.
 (function () {
   var KEY = 'atvi-theme';
   var root = document.documentElement;
