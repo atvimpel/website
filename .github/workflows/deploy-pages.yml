@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read  # needed for deploy-pages@v4 to look up this run's own uploaded artifact
 
 # Queue deploys instead of cancelling them: a push that lands while another
 # deploy is running waits its turn rather than killing it. This is the whole
