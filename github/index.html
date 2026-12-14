@@ -10,15 +10,27 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <link rel="stylesheet" href="/styles.css?v=2" />
   <style>
-#activity-sparkline{height:168px;display:flex;align-items:stretch}
+/* carbon charts (simple bar) conventions: left y-axis with gridlines, solid x-axis
+   spine only, IBM Plex Mono for axis numerals, a floating dark tooltip on hover —
+   rather than the browser's native <title> bubble */
+#activity-card{position:relative}
+#activity-sparkline{height:200px;display:flex;align-items:stretch;position:relative}
 #activity-sparkline svg{display:block;width:100%;height:100%;overflow:visible}
-#activity-sparkline .spark-bar{fill:var(--interactive);opacity:0.85;transition:opacity 100ms}
-#activity-sparkline .spark-bar:hover{opacity:1}
-#activity-sparkline .spark-bar-zero{fill:var(--border-strong);opacity:0.6}
-#activity-sparkline .spark-axis{stroke:var(--border);stroke-width:1}
+#activity-sparkline .spark-gridline{stroke:var(--border);stroke-width:1}
+#activity-sparkline .spark-axis{stroke:var(--border-strong);stroke-width:1}
 #activity-sparkline .spark-tick{stroke:var(--border-strong);stroke-width:1}
-#activity-sparkline .spark-label{fill:var(--text-2);font:400 10px 'IBM Plex Mono',ui-monospace,monospace}
-#activity-sparkline .spark-bar title{pointer-events:none}
+#activity-sparkline .spark-ylabel{fill:var(--text-2);font:400 11px 'IBM Plex Mono',ui-monospace,monospace}
+#activity-sparkline .spark-xlabel{fill:var(--text-2);font:400 11px 'IBM Plex Sans',system-ui,sans-serif}
+#activity-sparkline .spark-bar{fill:var(--interactive);transition:fill 70ms}
+#activity-sparkline .spark-bar-zero{fill:var(--border-strong)}
+#activity-sparkline .spark-bar-hit{fill:transparent;cursor:pointer}
+#activity-sparkline .spark-bar-hit:hover + .spark-bar,
+#activity-sparkline .spark-bar-hit:hover ~ .spark-bar-zero{fill:var(--interactive)}
+.spark-tooltip{position:absolute;z-index:5;pointer-events:none;background:var(--inverse);color:var(--inverse-text);
+  padding:6px 10px;font-size:12px;line-height:1.4;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);
+  transition:opacity 80ms;box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+.spark-tooltip.is-visible{opacity:1}
+.spark-tooltip-value{font:600 12px 'IBM Plex Mono',ui-monospace,monospace}
 #activity-subtitle{margin-top:8px;font-size:12px;color:var(--text-2)}
   </style>
   <script src="/site.js"></script>
@@ -133,6 +145,16 @@
         var target = document.getElementById('activity-sparkline');
         var card = document.getElementById('activity-card');
 
+        function niceMax(v) {
+          // round the axis ceiling up to a clean number (carbon's y-axis never
+          // tops out at the exact data max — it rounds to something readable)
+          if (v <= 0) return 1;
+          var mag = Math.pow(10, Math.floor(Math.log10(v)));
+          var norm = v / mag;
+          var step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+          return step * mag;
+        }
+
         function renderSparkline(weeks) {
           if (!weeks || !weeks.length || !weeks.some(function (w) { return w > 0; })) {
             target.innerHTML = '<span class="og-badge">no commit activity yet</span>';
@@ -147,25 +169,42 @@
             return d;
           });
 
-          var W = 1040, H = 168, PAD_X = 4, PAD_TOP = 8, AXIS_Y = H - 24, LABEL_Y = H - 8;
+          var W = 1040, H = 200;
+          var PAD_LEFT = 34, PAD_RIGHT = 4, PAD_TOP = 10, AXIS_Y = H - 26, LABEL_Y = H - 8;
           var chartH = AXIS_Y - PAD_TOP;
-          var max = Math.max.apply(null, weeks);
-          var stepX = (W - PAD_X * 2) / n;
+          var chartW = W - PAD_LEFT - PAD_RIGHT;
+          var rawMax = Math.max.apply(null, weeks);
+          var axisMax = niceMax(rawMax);
+          var stepX = chartW / n;
           var barW = Math.max(1.5, stepX * 0.62);
           var MIN_BAR_H = 2; // a 1-commit week still needs to read as a bar, not a sliver
 
-          var bars = weeks.map(function (w, i) {
-            var cx = PAD_X + i * stepX + stepX / 2;
+          // ── y-axis: 4 gridlines (0, 1/3, 2/3, max-ish) with carbon-style numeral labels ──
+          var GRID_STEPS = 3;
+          var gridlines = '';
+          for (var g = 0; g <= GRID_STEPS; g++) {
+            var gy = AXIS_Y - (g / GRID_STEPS) * chartH;
+            var gv = Math.round((axisMax * g) / GRID_STEPS);
+            gridlines += '<line class="spark-gridline" x1="' + PAD_LEFT + '" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) + '"></line>';
+            gridlines += '<text class="spark-ylabel" x="' + (PAD_LEFT - 8) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + gv + '</text>';
+          }
+
+          var bars = '', hits = '';
+          var barMeta = [];
+          weeks.forEach(function (w, i) {
+            var cx = PAD_LEFT + i * stepX + stepX / 2;
             var x = cx - barW / 2;
-            var barH = w > 0 ? Math.max(MIN_BAR_H, (w / max) * chartH) : 0.75;
+            var barH = w > 0 ? Math.max(MIN_BAR_H, (w / axisMax) * chartH) : 0.75;
             var y = AXIS_Y - barH;
-            var cls = w > 0 ? 'spark-bar' : 'spark-bar spark-bar-zero';
-            var label = w + (w === 1 ? ' commit' : ' commits') + ' · week of ' +
-              weekDates[i].toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-            return '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" ' +
-              'width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="1">' +
-              '<title>' + window.escHtml(label) + '</title></rect>';
-          }).join('');
+            var cls = w > 0 ? 'spark-bar' : 'spark-bar-zero';
+            bars += '<rect class="' + cls + '" data-idx="' + i + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" ' +
+              'width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="1"></rect>';
+            // full-column transparent hit target — taller/wider than the visible bar
+            // so short or zero-commit weeks are still easy to hover precisely
+            hits += '<rect class="spark-bar-hit" data-idx="' + i + '" x="' + (cx - stepX / 2).toFixed(1) + '" y="' + PAD_TOP + '" ' +
+              'width="' + stepX.toFixed(1) + '" height="' + chartH.toFixed(1) + '"></rect>';
+            barMeta.push({ cx: cx, y: y, commits: w, date: weekDates[i] });
+          });
 
           // tick + month label at each point where the month actually changes,
           // so labels land on real calendar boundaries instead of fixed spacing
@@ -175,18 +214,38 @@
             var m = d.getMonth();
             if (m === lastMonth) return;
             lastMonth = m;
-            var cx = PAD_X + i * stepX + stepX / 2;
+            var cx = PAD_LEFT + i * stepX + stepX / 2;
             ticks += '<line class="spark-tick" x1="' + cx.toFixed(1) + '" y1="' + AXIS_Y + '" x2="' + cx.toFixed(1) + '" y2="' + (AXIS_Y + 4) + '"></line>';
-            ticks += '<text class="spark-label" x="' + cx.toFixed(1) + '" y="' + LABEL_Y + '" text-anchor="middle">' +
+            ticks += '<text class="spark-xlabel" x="' + cx.toFixed(1) + '" y="' + LABEL_Y + '" text-anchor="middle">' +
               window.escHtml(d.toLocaleDateString(undefined, { month: 'short' })) + '</text>';
           });
 
           target.innerHTML =
             '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="weekly commits over the last 52 weeks">' +
-              '<line class="spark-axis" x1="0" y1="' + AXIS_Y + '" x2="' + W + '" y2="' + AXIS_Y + '"></line>' +
-              bars +
-              ticks +
-            '</svg>';
+              gridlines +
+              '<line class="spark-axis" x1="' + PAD_LEFT + '" y1="' + AXIS_Y + '" x2="' + W + '" y2="' + AXIS_Y + '"></line>' +
+              bars + ticks + hits +
+            '</svg>' +
+            '<div class="spark-tooltip" id="spark-tooltip"></div>';
+
+          // ── carbon-style tooltip: dark box that follows the hovered column ──
+          var svgEl = target.querySelector('svg');
+          var tip = document.getElementById('spark-tooltip');
+          var hitEls = target.querySelectorAll('.spark-bar-hit');
+          hitEls.forEach(function (hit) {
+            var meta = barMeta[Number(hit.getAttribute('data-idx'))];
+            hit.addEventListener('mouseenter', function () {
+              var box = svgEl.getBoundingClientRect();
+              var scaleX = box.width / W, scaleY = box.height / H;
+              tip.innerHTML = '<span class="spark-tooltip-value">' + meta.commits + '</span> ' +
+                (meta.commits === 1 ? 'commit' : 'commits') + '<br>week of ' +
+                window.escHtml(meta.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }));
+              tip.style.left = (meta.cx * scaleX) + 'px';
+              tip.style.top = (Math.max(meta.y - 6, PAD_TOP) * scaleY) + 'px';
+              tip.classList.add('is-visible');
+            });
+            hit.addEventListener('mouseleave', function () { tip.classList.remove('is-visible'); });
+          });
 
           var total = weeks.reduce(function (a, b) { return a + b; }, 0);
           var thisWeek = weeks[weeks.length - 1] || 0;
