@@ -17,9 +17,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: node .github/scripts/fetch-github-data.mjs
       - name: Commit if changed
+        id: commit
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add github-data.json github-stats.json
-          git diff --cached --quiet || git commit -m "update github data"
-          git push
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "update github data"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # GITHUB_TOKEN-authored pushes don't trigger other workflows (github's
+      # anti-recursion guard), so deploy-pages.yml's `on: push` never fires for
+      # this commit. dispatch it manually, only when something actually changed.
+      - name: Trigger pages deploy
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: gh workflow run deploy-pages.yml
