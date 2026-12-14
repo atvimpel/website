@@ -102,7 +102,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
    icon-rail sidebar is hidden in turn — the icon-rail's own mobile styles
    below are untouched, so phones still get the existing bottom tab bar. */
 .top-nav{display:none;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto}
-.top-nav .nav-item{height:36px;padding:0 14px;border-radius:4px;flex:none;border-left:0}
+.top-nav .nav-item{width:auto;height:36px;padding:0 14px;border-radius:4px;flex:none;border-left:0}
 .top-nav .nav-item.active,.top-nav .nav-item[aria-current="page"]{border-left-color:transparent;border-bottom:2px solid var(--interactive)}
 .top-bar-theme-toggle{display:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:4px;flex:none}
 
