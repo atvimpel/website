@@ -58,9 +58,6 @@
         PHP:'#4F5D95', Vue:'#41b883', Svelte:'#ff3e00', Dockerfile:'#384d54'
       };
 
-      // Accepts either a bare array of repos or { repos: [...] }.
-      // Expected per-repo fields: name, description, html_url, stargazers_count, pushed_at, languages ({ name: bytes }), fork.
-      // If your generator uses different names, change only this function.
       function normalize(data) {
         var list = Array.isArray(data) ? data : (data && data.repos) || [];
         return list
