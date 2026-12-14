@@ -93,10 +93,10 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
   </div>
   <div class="shell">
     <nav class="icon-rail" aria-label="site">
-      <a class="nav-item active og-tooltip" href="index.html" aria-label="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
-      <a class="nav-item og-tooltip" href="about.html" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
-      <a class="nav-item og-tooltip" href="github.html" aria-label="github"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
-      <a class="nav-item og-tooltip" href="gallery.html" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
+      <a class="nav-item active og-tooltip" href="/" aria-label="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
+      <a class="nav-item og-tooltip" href="/about/" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
+      <a class="nav-item og-tooltip" href="/github/" aria-label="github"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
+      <a class="nav-item og-tooltip" href="/gallery/" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
       <button type="button" class="nav-item og-tooltip" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
     </nav>
 
@@ -134,7 +134,7 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
             <li><span class="info-k">from</span><span class="info-v">vimpel</span></li>
             <li><span class="info-k">on domain</span><span class="info-v">atvi.ryzn.pro</span></li>
             <li id="info-stars"><span class="info-k">github stars</span><span class="info-v">—</span></li>
-            <li id="info-commits"><span class="info-k">commits (last ~90 days)</span><span class="info-v">—</span></li>
+            <li id="info-commits"><span class="info-k">commits (all time)</span><span class="info-v">—</span></li>
           </ul>
           <div class="info-title" style="margin-top:16px;">top languages</div>
           <div class="badge-row" id="lang-badges">
@@ -142,7 +142,7 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
           </div>
         </div>
 
-        <div class="section-header section-header-row" style="margin-top:12px;"><span>projects</span><a class="link-out" href="github.html">see more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+        <div class="section-header section-header-row" style="margin-top:12px;"><span>projects</span><a class="link-out" href="/github/">see more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
         <div class="projects-grid">
           <article class="project-card">
             <div class="project-body">
@@ -539,7 +539,7 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
           if (starsEl) starsEl.textContent = stats.stars;
           if (commitsEl) commitsEl.textContent = stats.commits;
           var label = commitsRow && commitsRow.querySelector('.info-k');
-          if (label) label.textContent = 'commits (last ~90 days)';
+          if (label) label.textContent = 'commits (all time)';
           if (!langBadges || !stats.topLanguages || !stats.topLanguages.length) throw new Error('no languages');
           langBadges.innerHTML = '';
           stats.topLanguages.forEach(function(l) {

@@ -8,21 +8,35 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2268%22%20font-size%3D%2258%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22bold%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=2" />
-  <script src="site.js"></script>
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <style>
+#activity-sparkline{height:56px;display:flex;align-items:flex-end}
+#activity-sparkline svg{display:block;width:100%;height:100%;overflow:visible}
+#activity-sparkline .spark-area{fill:var(--interactive);opacity:0.12}
+#activity-sparkline .spark-line{fill:none;stroke:var(--interactive);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#activity-sparkline .spark-dot{fill:var(--interactive)}
+#activity-subtitle{margin-top:8px;font-size:12px;color:var(--text-2)}
+  </style>
+  <script src="/site.js"></script>
 </head>
 <body>
   <div class="top-bar"><span class="top-bar-brand">viiiiiiiiiiiiiimpel</span></div>
   <div class="shell">
     <nav class="icon-rail" aria-label="site">
-      <a class="nav-item og-tooltip" href="index.html" aria-label="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
-      <a class="nav-item og-tooltip" href="about.html" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
-      <a class="nav-item og-tooltip" href="github.html" aria-label="github" aria-current="page"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
-      <a class="nav-item og-tooltip" href="gallery.html" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
+      <a class="nav-item og-tooltip" href="/" aria-label="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="og-tooltip-content">home</span></a>
+      <a class="nav-item og-tooltip" href="/about/" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
+      <a class="nav-item og-tooltip" href="/github/" aria-label="github" aria-current="page"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
+      <a class="nav-item og-tooltip" href="/gallery/" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
       <button type="button" class="nav-item og-tooltip" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
     </nav>
     <main class="main">
       <div class="section" id="section-github">
+        <div class="section-header">activity</div>
+        <div class="og-card info-card" id="activity-card">
+          <div class="info-title" id="activity-title">commit activity (52 weeks)</div>
+          <div id="activity-sparkline"><span class="og-badge">loading...</span></div>
+        </div>
+
         <div class="section-header">github projects</div>
         <div class="projects-grid" id="gh-repos" aria-live="polite">
           <div class="discord-activity-empty">loading repos...</div>
@@ -33,7 +47,7 @@
 
   <script>
     (function () {
-      var DATA_URL = 'github-data.json';
+      var DATA_URL = '/github-data.json';
       var host = document.getElementById('gh-repos');
       var esc = window.escHtml;
 
@@ -112,6 +126,56 @@
           console.error('github-data.json failed to load:', err);
           host.innerHTML = '<div class="discord-activity-empty">couldnt load github repos right now</div>';
         });
+
+      // ─── commit sparkline (last 52 weeks), pre-built by the Actions workflow ───
+      (function () {
+        var target = document.getElementById('activity-sparkline');
+        var card = document.getElementById('activity-card');
+
+        function renderSparkline(weeks) {
+          if (!weeks || !weeks.length || !weeks.some(function (w) { return w > 0; })) {
+            target.innerHTML = '<span class="og-badge">no commit activity yet</span>';
+            return;
+          }
+          var W = 600, H = 48, PAD = 4;
+          var max = Math.max.apply(null, weeks);
+          var n = weeks.length;
+          var stepX = (W - PAD * 2) / (n - 1 || 1);
+          var points = weeks.map(function (w, i) {
+            var x = PAD + i * stepX;
+            var y = H - PAD - (max ? (w / max) * (H - PAD * 2) : 0);
+            return [x, y];
+          });
+          var linePath = points.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+          var areaPath = linePath + ' L' + points[points.length - 1][0].toFixed(1) + ',' + (H - PAD) + ' L' + points[0][0].toFixed(1) + ',' + (H - PAD) + ' Z';
+          var lastPt = points[points.length - 1];
+
+          target.innerHTML =
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="weekly commits over the last 52 weeks">' +
+              '<path class="spark-area" d="' + areaPath + '"></path>' +
+              '<path class="spark-line" d="' + linePath + '"></path>' +
+              '<circle class="spark-dot" cx="' + lastPt[0].toFixed(1) + '" cy="' + lastPt[1].toFixed(1) + '" r="2.5"></circle>' +
+            '</svg>';
+
+          var total = weeks.reduce(function (a, b) { return a + b; }, 0);
+          var thisWeek = weeks[weeks.length - 1] || 0;
+          var sub = document.getElementById('activity-subtitle');
+          if (!sub) {
+            sub = document.createElement('div');
+            sub.id = 'activity-subtitle';
+            card.appendChild(sub);
+          }
+          sub.textContent = total + ' commits over the last 52 weeks · ' + thisWeek + ' this week';
+        }
+
+        fetch('/github-stats.json', { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (stats) { renderSparkline(stats.sparkline); })
+          .catch(function (err) {
+            console.error('sparkline failed to load:', err);
+            target.innerHTML = '<span class="og-badge">couldnt load activity</span>';
+          });
+      })();
     })();
   </script>
 </body>
