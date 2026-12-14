@@ -10,11 +10,15 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <link rel="stylesheet" href="/styles.css?v=2" />
   <style>
-#activity-sparkline{height:56px;display:flex;align-items:flex-end}
+#activity-sparkline{height:168px;display:flex;align-items:stretch}
 #activity-sparkline svg{display:block;width:100%;height:100%;overflow:visible}
-#activity-sparkline .spark-area{fill:var(--interactive);opacity:0.12}
-#activity-sparkline .spark-line{fill:none;stroke:var(--interactive);stroke-width:1.5;vector-effect:non-scaling-stroke}
-#activity-sparkline .spark-dot{fill:var(--interactive)}
+#activity-sparkline .spark-bar{fill:var(--interactive);opacity:0.85;transition:opacity 100ms}
+#activity-sparkline .spark-bar:hover{opacity:1}
+#activity-sparkline .spark-bar-zero{fill:var(--border-strong);opacity:0.6}
+#activity-sparkline .spark-axis{stroke:var(--border);stroke-width:1}
+#activity-sparkline .spark-tick{stroke:var(--border-strong);stroke-width:1}
+#activity-sparkline .spark-label{fill:var(--text-2);font:400 10px 'IBM Plex Mono',ui-monospace,monospace}
+#activity-sparkline .spark-bar title{pointer-events:none}
 #activity-subtitle{margin-top:8px;font-size:12px;color:var(--text-2)}
   </style>
   <script src="/site.js"></script>
@@ -134,24 +138,54 @@
             target.innerHTML = '<span class="og-badge">no commit activity yet</span>';
             return;
           }
-          var W = 600, H = 48, PAD = 4;
-          var max = Math.max.apply(null, weeks);
           var n = weeks.length;
-          var stepX = (W - PAD * 2) / (n - 1 || 1);
-          var points = weeks.map(function (w, i) {
-            var x = PAD + i * stepX;
-            var y = H - PAD - (max ? (w / max) * (H - PAD * 2) : 0);
-            return [x, y];
+          // week i (0 = oldest, n-1 = this week) ends roughly "now - (n-1-i) weeks"
+          var now = new Date();
+          var weekDates = weeks.map(function (w, i) {
+            var d = new Date(now);
+            d.setDate(d.getDate() - (n - 1 - i) * 7);
+            return d;
           });
-          var linePath = points.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
-          var areaPath = linePath + ' L' + points[points.length - 1][0].toFixed(1) + ',' + (H - PAD) + ' L' + points[0][0].toFixed(1) + ',' + (H - PAD) + ' Z';
-          var lastPt = points[points.length - 1];
+
+          var W = 1040, H = 168, PAD_X = 4, PAD_TOP = 8, AXIS_Y = H - 24, LABEL_Y = H - 8;
+          var chartH = AXIS_Y - PAD_TOP;
+          var max = Math.max.apply(null, weeks);
+          var stepX = (W - PAD_X * 2) / n;
+          var barW = Math.max(1.5, stepX * 0.62);
+          var MIN_BAR_H = 2; // a 1-commit week still needs to read as a bar, not a sliver
+
+          var bars = weeks.map(function (w, i) {
+            var cx = PAD_X + i * stepX + stepX / 2;
+            var x = cx - barW / 2;
+            var barH = w > 0 ? Math.max(MIN_BAR_H, (w / max) * chartH) : 0.75;
+            var y = AXIS_Y - barH;
+            var cls = w > 0 ? 'spark-bar' : 'spark-bar spark-bar-zero';
+            var label = w + (w === 1 ? ' commit' : ' commits') + ' · week of ' +
+              weekDates[i].toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            return '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" ' +
+              'width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="1">' +
+              '<title>' + window.escHtml(label) + '</title></rect>';
+          }).join('');
+
+          // tick + month label at each point where the month actually changes,
+          // so labels land on real calendar boundaries instead of fixed spacing
+          var ticks = '';
+          var lastMonth = null;
+          weekDates.forEach(function (d, i) {
+            var m = d.getMonth();
+            if (m === lastMonth) return;
+            lastMonth = m;
+            var cx = PAD_X + i * stepX + stepX / 2;
+            ticks += '<line class="spark-tick" x1="' + cx.toFixed(1) + '" y1="' + AXIS_Y + '" x2="' + cx.toFixed(1) + '" y2="' + (AXIS_Y + 4) + '"></line>';
+            ticks += '<text class="spark-label" x="' + cx.toFixed(1) + '" y="' + LABEL_Y + '" text-anchor="middle">' +
+              window.escHtml(d.toLocaleDateString(undefined, { month: 'short' })) + '</text>';
+          });
 
           target.innerHTML =
             '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="weekly commits over the last 52 weeks">' +
-              '<path class="spark-area" d="' + areaPath + '"></path>' +
-              '<path class="spark-line" d="' + linePath + '"></path>' +
-              '<circle class="spark-dot" cx="' + lastPt[0].toFixed(1) + '" cy="' + lastPt[1].toFixed(1) + '" r="2.5"></circle>' +
+              '<line class="spark-axis" x1="0" y1="' + AXIS_Y + '" x2="' + W + '" y2="' + AXIS_Y + '"></line>' +
+              bars +
+              ticks +
             '</svg>';
 
           var total = weeks.reduce(function (a, b) { return a + b; }, 0);
