@@ -11,14 +11,15 @@
   <link rel="stylesheet" href="/styles.css?v=2" />
   <style>
 /* github-style contribution heatmap: one square per week (we only have weekly
-   totals, not daily, so this is a single-row heat strip rather than the 7-row
-   grid github itself draws), colour intensity standing in for commit count */
-/* position:relative lives on the CARD, not the scrolling row below — the
-   tooltip is a sibling of the scroller, appended to the card, so the row's
-   own overflow-x:auto never clips it off the top */
+   totals, not daily, so this is a calendar-ish grid of weeks rather than the
+   7-row day grid github itself draws), colour intensity standing in for commits.
+   wrapped into multiple rows (13 cols × 4 rows) instead of one long horizontal
+   strip, so it reads as a block instead of needing to scroll sideways. */
+/* position:relative lives on the CARD — the tooltip is a sibling appended to
+   it, never a descendant of anything with overflow set, so it's never clipped */
 #activity-card{position:relative}
-#activity-sparkline{display:block;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
-#activity-sparkline svg{display:block}
+#activity-sparkline{display:flex;justify-content:center}
+#activity-sparkline svg{display:block;max-width:100%;height:auto}
 #activity-sparkline .heat-cell{stroke:var(--bg);stroke-width:2;transition:stroke 70ms,stroke-width 70ms}
 #activity-sparkline .heat-cell:hover{stroke:var(--text);stroke-width:1.5}
 #activity-sparkline .heat-hit{fill:transparent;cursor:pointer}
@@ -171,20 +172,26 @@
           });
           var max = Math.max.apply(null, weeks);
 
-          var CELL = 18, GAP = 4, STEP = CELL + GAP;
-          var PAD_LEFT = 4, PAD_TOP = 0;
-          var H = CELL;
-          var W = PAD_LEFT + n * STEP;
+          // wrap into a grid instead of one long row — 13 cols × 4 rows covers
+          // 52 weeks exactly; a non-multiple-of-13 length just leaves the last
+          // row short, filled left-to-right, oldest week first (top-left)
+          var COLS = 13;
+          var rows = Math.ceil(n / COLS);
+          var CELL = 22, GAP = 5, STEP = CELL + GAP;
+          var PAD = 2;
+          var W = PAD * 2 + COLS * STEP - GAP;
+          var H = PAD * 2 + rows * STEP - GAP;
 
           var cells = '', hits = '';
           var cellMeta = [];
           weeks.forEach(function (w, i) {
-            var x = PAD_LEFT + i * STEP;
-            var y = PAD_TOP;
+            var col = i % COLS, row = Math.floor(i / COLS);
+            var x = PAD + col * STEP;
+            var y = PAD + row * STEP;
             var level = levelFor(w, max);
             cells += '<rect class="heat-cell" data-idx="' + i + '" x="' + x + '" y="' + y + '" ' +
               'width="' + CELL + '" height="' + CELL + '" rx="3" fill="' + HEAT_LEVELS[level] + '"></rect>';
-            hits += '<rect class="heat-hit" data-idx="' + i + '" x="' + x + '" y="0" width="' + STEP + '" height="' + H + '"></rect>';
+            hits += '<rect class="heat-hit" data-idx="' + i + '" x="' + x + '" y="' + y + '" width="' + CELL + '" height="' + CELL + '"></rect>';
             cellMeta.push({ cx: x + CELL / 2, y: y, commits: w, date: weekDates[i] });
           });
 
