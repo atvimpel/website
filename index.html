@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
   <link rel="stylesheet" href="styles.css?v=2" />
   <style>
+/* ── home-only rules (shared base lives in styles.css) ── */
 .top-bar-discord{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-left:1px solid var(--border);color:var(--text-2);white-space:nowrap;min-width:0}
 .discord-pill-dot{width:8px;height:8px;border-radius:50%;flex:none}
 .discord-pill-text{overflow:hidden;text-overflow:ellipsis}
@@ -85,10 +86,17 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
 <body>
   <div class="top-bar">
     <span class="top-bar-brand">viiiiiiiiiiiiiimpel</span>
+    <nav class="top-nav" aria-label="site">
+      <a class="nav-item" href="/" aria-label="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>home</span></a>
+      <a class="nav-item" href="/about/" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span>about</span></a>
+      <a class="nav-item" href="/github/" aria-label="github"><i class="fa-brands fa-github" aria-hidden="true"></i><span>github</span></a>
+      <a class="nav-item" href="/gallery/" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span>gallery</span></a>
+    </nav>
     <div class="top-bar-discord" id="discord-pill">
       <span class="discord-pill-dot discord-offline"></span>
       <span class="discord-pill-text">checking it</span>
     </div>
+    <button type="button" class="nav-item top-bar-theme-toggle theme-toggle-btn" id="theme-toggle-top" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
   </div>
   <div class="shell">
     <nav class="icon-rail" aria-label="site">
@@ -96,7 +104,7 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
       <a class="nav-item og-tooltip" href="/about/" aria-label="about"><i class="fa-solid fa-user" aria-hidden="true"></i><span class="og-tooltip-content">about</span></a>
       <a class="nav-item og-tooltip" href="/github/" aria-label="github"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="og-tooltip-content">github</span></a>
       <a class="nav-item og-tooltip" href="/gallery/" aria-label="gallery"><i class="fa-solid fa-images" aria-hidden="true"></i><span class="og-tooltip-content">gallery</span></a>
-      <button type="button" class="nav-item og-tooltip" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
+      <button type="button" class="nav-item og-tooltip theme-toggle-btn" id="theme-toggle" aria-label="toggle theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span class="og-tooltip-content">theme</span></button>
     </nav>
 
     <main class="main" id="main-stage">

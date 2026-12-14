@@ -96,6 +96,23 @@ button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:non
 /* desktop sidebar: always show the label next to each icon */
 .nav-item .og-tooltip-content{display:inline;position:static;transform:none;background:none;color:inherit;padding:0;font-size:inherit;font-weight:inherit;white-space:nowrap;pointer-events:auto}
 
+/* desktop top-bar nav: a second copy of the same nav-item markup, shown
+   inline in the top bar instead of the icon-rail sidebar. hidden by default
+   (mobile-first) and switched on above the 760px breakpoint, where the
+   icon-rail sidebar is hidden in turn — the icon-rail's own mobile styles
+   below are untouched, so phones still get the existing bottom tab bar. */
+.top-nav{display:none;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto}
+.top-nav .nav-item{height:36px;padding:0 14px;border-radius:4px;flex:none;border-left:0}
+.top-nav .nav-item.active,.top-nav .nav-item[aria-current="page"]{border-left-color:transparent;border-bottom:2px solid var(--interactive)}
+.top-bar-theme-toggle{display:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:4px;flex:none}
+
+@media (min-width:761px){
+  .top-bar{height:56px;gap:24px;padding:0 16px}
+  .top-nav{display:flex}
+  .top-bar-theme-toggle{display:flex}
+  .icon-rail{display:none}
+}
+
 @media (max-width:760px){
   .shell{flex-direction:column}
   /* bottom bar: five equal columns, each with icon + label; stays put while .main scrolls */
