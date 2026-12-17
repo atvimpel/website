@@ -10,8 +10,8 @@
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23161616%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2272%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2262%22%20font-weight%3D%22700%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%3E%40%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;600&family=Google+Sans+Flex:wdth,wght@75..125,300..700&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <style>
 /* ── home-only rules (shared base lives in styles.css) ── */
 .top-bar-discord{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-left:1px solid var(--border);color:var(--text-2);white-space:nowrap;min-width:0}
@@ -59,11 +59,25 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
 .discord-progress+.discord-timer{position:relative;width:max-content;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .discord-progress span{display:block;height:100%;background:var(--interactive)}
 
+.discord-quality{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 0;border-top:1px solid var(--border-strong)}
+.dq-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;background:var(--layer-2);color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dq-badge i{font-size:11px}
+.dq-tier{background:#101418;border:1px solid #2a3340;color:#fff}
+.dq-lossless{border-color:#3fb6ff66}
+.dq-label{background:linear-gradient(90deg,#ffffff 0%,#7ee8c7 50%,#ffffff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dq-shine 3s linear infinite}
+.dq-disc{animation:dq-spin 4s linear infinite}
+.dq-icon{display:inline-block;width:18px;height:12px;flex:none;background:currentColor;-webkit-mask:url(data:image/png;base64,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) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+.dq-lossless .dq-icon{color:#3fb6ff}
+.dq-lossless .dq-disc{color:#3fb6ff}
+@keyframes dq-shine{to{background-position:200% center}}
+@keyframes dq-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dq-label,.dq-disc{animation:none}}
+
 .info-card{padding:16px}
 .info-title{margin-bottom:8px}
 .info-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-top:1px solid var(--border)}
 .info-k{color:var(--text-2)}
-.info-v{font:400 12px 'IBM Plex Mono',ui-monospace,monospace;text-align:right;overflow-wrap:anywhere}
+.info-v{font:400 12px 'Google Sans Code',ui-monospace,monospace;text-align:right;overflow-wrap:anywhere}
 .badge-row{display:flex;flex-wrap:wrap;gap:8px}
 
 .card-row{display:flex;flex-wrap:wrap;gap:1px}
@@ -255,6 +269,46 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
       });
     }
 
+    // ─── audio quality from music rpc strings ───
+    function parseAudioQuality(texts) {
+      var s = texts.filter(Boolean).join(' · ');
+      if (!s) return null;
+      var out = {}, m;
+      if (/hi[\s-]?res/i.test(s)) out.tier = 'hires';
+      else if (/\b(lossless|flac|alac|wav|aiff?|ape)\b/i.test(s)) out.tier = 'lossless';
+      if ((m = s.match(/(\d{2,4})\s*kbps/i))) out.kbps = +m[1];
+      if ((m = s.match(/(\d{1,3}(?:\.\d+)?)\s*khz/i))) out.khz = parseFloat(m[1]);
+      if ((m = s.match(/\b(16|24|32)\s*-?\s*bit\b/i))) out.bit = +m[1];
+      if (!out.tier && out.bit >= 24) out.tier = 'hires';
+      return Object.keys(out).length ? out : null;
+    }
+
+    function renderAudioQuality(acts, spotify) {
+      var texts = [];
+      // spotify block: the album line is where "Lossless · FLAC · 1022 kbps ..." appears
+      if (spotify) texts.push(spotify.song, spotify.artist, spotify.album);
+      (acts || []).forEach(function (a) {
+        if (!a || a.type === 4) return; // skip custom status
+        var as = a.assets || {};
+        texts.push(a.details, a.state, as.large_text, as.small_text);
+      });
+      var q = parseAudioQuality(texts);
+      if (!q) return null;
+      var html = '';
+      if (q.tier === 'hires') {
+        html += '<span class="dq-badge dq-tier dq-lossless"><span class="dq-icon" aria-hidden="true"></span><span class="dq-label">hi-res lossless</span></span>';
+      } else if (q.tier === 'lossless') {
+        html += '<span class="dq-badge dq-tier dq-lossless"><span class="dq-icon" aria-hidden="true"></span><span class="dq-label">lossless</span></span>';
+      }
+      if (q.kbps) html += '<span class="dq-badge">' + q.kbps + ' kbps</span>';
+      if (q.khz) html += '<span class="dq-badge">' + q.khz + ' kHz</span>';
+      if (q.bit) html += '<span class="dq-badge">' + q.bit + '-bit</span>';
+      var wrap = document.createElement('div');
+      wrap.className = 'discord-quality';
+      wrap.innerHTML = html;
+      return wrap;
+    }
+
     function updateDiscord() {
       var pill = document.getElementById('discord-pill');
       if (!pill) return;
@@ -328,8 +382,7 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
               var spotMeta = document.createElement('div');
               spotMeta.className = 'discord-activity-meta';
               spotMeta.innerHTML = '<div class="discord-activity-name"><i class="fa-brands fa-spotify" aria-hidden="true"></i> ' + escHtml(d.spotify.song) + '</div>'
-                + '<div class="discord-activity-detail">' + escHtml(d.spotify.artist) + '</div>'
-                + '<div class="discord-activity-detail">' + escHtml(d.spotify.album) + '</div>';
+                + '<div class="discord-activity-detail">' + escHtml(d.spotify.artist) + '</div>';
               spotDiv.appendChild(spotMeta);
               attachTimer(spotMeta, d.spotify.timestamps);
               activityEl.appendChild(spotDiv);
@@ -366,8 +419,6 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
               var actDetails = '';
               if (act.details) actDetails += '<div class="discord-activity-name">' + escHtml(act.details) + '</div>';
               if (act.state) actDetails += '<div class="discord-activity-detail">' + escHtml(act.state) + '</div>';
-              var album = act.type === 2 && act.assets && act.assets.large_text;
-              if (album) actDetails += '<div class="discord-activity-detail">' + escHtml(album) + '</div>';
               if (!actDetails) actDetails = '<div class="discord-activity-name">' + escHtml(act.name || 'unknown activity') + '</div>';
               actDiv.innerHTML = actImg + '<div class="discord-activity-meta">' + actDetails + '</div>';
               var renderedImg = actDiv.querySelector('img');
@@ -379,6 +430,9 @@ a.og-card:hover,button.og-card:hover{background:var(--layer-hover)}
             if (!activityEl.children.length) {
               activityEl.innerHTML = '<div class="discord-activity-empty">no activity right now</div>';
             }
+
+            var qualityEl = renderAudioQuality(d.activities, d.listening_to_spotify ? d.spotify : null);
+            if (qualityEl) activityEl.insertBefore(qualityEl, activityEl.firstChild);
 
             // custom status goes on top
             (d.activities || []).forEach(function(act) {
