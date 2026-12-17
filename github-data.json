@@ -1,15 +1,31 @@
 {
-  "updated_at": "2026-12-13T17:41:12.802Z",
+  "updated_at": "2026-12-17T21:05:59.753Z",
   "repos": [
     {
       "name": "website",
-      "description": "my website but this time i can be bothered to keep this project up",
+      "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
       "html_url": "https://github.com/atvimpel/website",
-      "pushed_at": "2026-12-13T17:41:04Z",
+      "pushed_at": "2026-12-17T21:05:52Z",
       "stargazers_count": 0,
       "fork": false,
       "languages": {
-        "HTML": 53220
+        "HTML": 71727,
+        "CSS": 11662,
+        "JavaScript": 1494,
+        "Python": 1334
+      }
+    },
+    {
+      "name": "vimpel",
+      "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
+      "html_url": "https://github.com/atvimpel/vimpel",
+      "pushed_at": "2026-12-16T21:42:59Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "Python": 384713,
+        "TypeScript": 245645,
+        "Shell": 7330
       }
     },
     {
@@ -27,19 +43,6 @@
         "GLSL": 30193,
         "JavaScript": 15692,
         "Vim Script": 1685
-      }
-    },
-    {
-      "name": "vimpel",
-      "description": "cli app to deploy artificial intelligence onto your pc",
-      "html_url": "https://github.com/atvimpel/vimpel",
-      "pushed_at": "2026-12-10T19:28:22Z",
-      "stargazers_count": 0,
-      "fork": false,
-      "languages": {
-        "Python": 374717,
-        "TypeScript": 201762,
-        "Shell": 7330
       }
     },
     {
@@ -64,7 +67,7 @@
     },
     {
       "name": "poli-cli",
-      "description": "An apt-like pacman wrapper for Arch",
+      "description": "an apt-like pacman wrapper for arch-based distributions, like that hasn't been done twice already",
       "html_url": "https://github.com/atvimpel/poli-cli",
       "pushed_at": "2026-10-21T20:02:19Z",
       "stargazers_count": 0,
