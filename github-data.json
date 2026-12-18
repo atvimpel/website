@@ -1,11 +1,24 @@
 {
-  "updated_at": "2026-12-18T14:50:47.237Z",
+  "updated_at": "2026-12-18T19:36:34.483Z",
   "repos": [
+    {
+      "name": "vimpel",
+      "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
+      "html_url": "https://github.com/atvimpel/vimpel",
+      "pushed_at": "2026-12-18T16:13:37Z",
+      "stargazers_count": 0,
+      "fork": false,
+      "languages": {
+        "Python": 406987,
+        "TypeScript": 270329,
+        "Shell": 7330
+      }
+    },
     {
       "name": "website",
       "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
       "html_url": "https://github.com/atvimpel/website",
-      "pushed_at": "2026-12-18T07:56:02Z",
+      "pushed_at": "2026-12-18T14:50:54Z",
       "stargazers_count": 0,
       "fork": false,
       "languages": {
@@ -13,19 +26,6 @@
         "CSS": 11662,
         "JavaScript": 1494,
         "Python": 1334
-      }
-    },
-    {
-      "name": "vimpel",
-      "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
-      "html_url": "https://github.com/atvimpel/vimpel",
-      "pushed_at": "2026-12-16T21:42:59Z",
-      "stargazers_count": 0,
-      "fork": false,
-      "languages": {
-        "Python": 384713,
-        "TypeScript": 245645,
-        "Shell": 7330
       }
     },
     {
