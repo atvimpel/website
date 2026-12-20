@@ -1,25 +1,12 @@
 {
-  "updated_at": "2026-12-20T19:10:27.040Z",
+  "updated_at": "2026-12-20T23:15:08.262Z",
   "repos": [
-    {
-      "name": "wtav",
-      "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
-      "html_url": "https://github.com/atvimpel/wtav",
-      "pushed_at": "2026-12-20T15:14:58Z",
-      "stargazers_count": 0,
-      "fork": false,
-      "languages": {
-        "Python": 409753,
-        "TypeScript": 285289,
-        "Shell": 8182
-      }
-    },
     {
       "name": "website",
       "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
       "html_url": "https://github.com/atvimpel/website",
-      "pushed_at": "2026-12-20T14:13:12Z",
-      "stargazers_count": 0,
+      "pushed_at": "2026-12-20T19:10:31Z",
+      "stargazers_count": 1,
       "fork": false,
       "languages": {
         "HTML": 71723,
@@ -29,11 +16,24 @@
       }
     },
     {
+      "name": "wtav",
+      "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
+      "html_url": "https://github.com/atvimpel/wtav",
+      "pushed_at": "2026-12-20T15:14:58Z",
+      "stargazers_count": 1,
+      "fork": false,
+      "languages": {
+        "Python": 409753,
+        "TypeScript": 285289,
+        "Shell": 8182
+      }
+    },
+    {
       "name": "dotfiles",
       "description": "when something emits light, does it reflect stuff too? like if i put 2 lights against each other, can i see the other light?",
       "html_url": "https://github.com/atvimpel/dotfiles",
       "pushed_at": "2026-12-20T00:24:04Z",
-      "stargazers_count": 0,
+      "stargazers_count": 1,
       "fork": false,
       "languages": {
         "Python": 81321,
@@ -69,7 +69,7 @@
       "description": "an apt-like pacman wrapper for arch-based distributions, like that hasn't been done twice already",
       "html_url": "https://github.com/atvimpel/poli-cli",
       "pushed_at": "2026-10-21T20:02:19Z",
-      "stargazers_count": 0,
+      "stargazers_count": 1,
       "fork": false,
       "languages": {
         "Python": 30650,
