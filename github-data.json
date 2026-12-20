@@ -1,24 +1,24 @@
 {
-  "updated_at": "2026-12-20T14:13:08.178Z",
+  "updated_at": "2026-12-20T19:10:27.040Z",
   "repos": [
     {
-      "name": "vimpel",
+      "name": "wtav",
       "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
-      "html_url": "https://github.com/atvimpel/vimpel",
-      "pushed_at": "2026-12-20T11:55:51Z",
+      "html_url": "https://github.com/atvimpel/wtav",
+      "pushed_at": "2026-12-20T15:14:58Z",
       "stargazers_count": 0,
       "fork": false,
       "languages": {
-        "Python": 407703,
-        "TypeScript": 284735,
-        "Shell": 7330
+        "Python": 409753,
+        "TypeScript": 285289,
+        "Shell": 8182
       }
     },
     {
       "name": "website",
       "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
       "html_url": "https://github.com/atvimpel/website",
-      "pushed_at": "2026-12-20T07:49:01Z",
+      "pushed_at": "2026-12-20T14:13:12Z",
       "stargazers_count": 0,
       "fork": false,
       "languages": {
