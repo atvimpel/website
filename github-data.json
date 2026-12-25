@@ -1,30 +1,16 @@
 {
-  "updated_at": "2026-12-24T21:11:32.073Z",
+  "updated_at": "2026-12-25T02:18:00.211Z",
   "repos": [
-    {
-      "name": "website",
-      "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
-      "html_url": "https://github.com/atvimpel/website",
-      "pushed_at": "2026-12-24T15:34:33Z",
-      "stargazers_count": 1,
-      "fork": false,
-      "languages": {
-        "HTML": 71723,
-        "CSS": 11662,
-        "JavaScript": 1494,
-        "Python": 1334
-      }
-    },
     {
       "name": "wtav",
       "description": "cli app to deploy artificial intelligence onto your pc, it's still in alpha so don't expect anything of any worth",
       "html_url": "https://github.com/atvimpel/wtav",
-      "pushed_at": "2026-12-22T21:27:33Z",
+      "pushed_at": "2026-12-24T23:15:56Z",
       "stargazers_count": 1,
       "fork": false,
       "languages": {
-        "Python": 568423,
-        "TypeScript": 332248,
+        "Python": 614572,
+        "TypeScript": 361178,
         "Shell": 8182
       }
     },
@@ -32,16 +18,30 @@
       "name": "dotfiles",
       "description": "when something emits light, does it reflect stuff too? like if i put 2 lights against each other, can i see the other light?",
       "html_url": "https://github.com/atvimpel/dotfiles",
-      "pushed_at": "2026-12-20T00:24:04Z",
+      "pushed_at": "2026-12-24T22:38:08Z",
       "stargazers_count": 1,
       "fork": false,
       "languages": {
         "Python": 81321,
-        "Shell": 53587,
-        "Lua": 53464,
-        "CSS": 39818,
+        "Shell": 56135,
+        "Lua": 53484,
+        "CSS": 40364,
         "GLSL": 30193,
         "Vim Script": 1685
+      }
+    },
+    {
+      "name": "website",
+      "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
+      "html_url": "https://github.com/atvimpel/website",
+      "pushed_at": "2026-12-24T21:11:39Z",
+      "stargazers_count": 1,
+      "fork": false,
+      "languages": {
+        "HTML": 71723,
+        "CSS": 11662,
+        "JavaScript": 1494,
+        "Python": 1334
       }
     },
     {
