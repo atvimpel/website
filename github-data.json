@@ -1,6 +1,20 @@
 {
-  "updated_at": "2026-12-29T22:38:44.207Z",
+  "updated_at": "2026-12-30T03:21:43.547Z",
   "repos": [
+    {
+      "name": "website",
+      "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
+      "html_url": "https://github.com/atvimpel/website",
+      "pushed_at": "2026-12-29T22:38:51Z",
+      "stargazers_count": 1,
+      "fork": false,
+      "languages": {
+        "HTML": 71723,
+        "CSS": 11662,
+        "JavaScript": 1494,
+        "Python": 1334
+      }
+    },
     {
       "name": "dotfiles",
       "description": "when something emits light, does it reflect stuff too? like if i put 2 lights against each other, can i see the other light?",
@@ -9,26 +23,12 @@
       "stargazers_count": 1,
       "fork": false,
       "languages": {
-        "Python": 81321,
-        "Shell": 56135,
-        "Lua": 53793,
-        "CSS": 40364,
-        "GLSL": 30193,
+        "Python": 129689,
+        "Shell": 57437,
+        "Lua": 53495,
+        "CSS": 39844,
+        "GLSL": 31005,
         "Vim Script": 1685
-      }
-    },
-    {
-      "name": "website",
-      "description": "take your left fingle, and your right fingle, put them together and you have your middle fingle",
-      "html_url": "https://github.com/atvimpel/website",
-      "pushed_at": "2026-12-29T16:26:56Z",
-      "stargazers_count": 1,
-      "fork": false,
-      "languages": {
-        "HTML": 71723,
-        "CSS": 11662,
-        "JavaScript": 1494,
-        "Python": 1334
       }
     },
     {
